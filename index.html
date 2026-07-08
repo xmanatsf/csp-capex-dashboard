@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSP Capex Intelligence Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="csp_data.js"></script>
+<style>
+  :root{
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+    --meta:#3987e5; --msft:#199e70; --googl:#c98500; --amzn:#9085e9; --agg:#c3c2b7;
+    --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:14px; line-height:1.45;}
+  header{padding:20px 24px 0; max-width:1280px; margin:0 auto;}
+  h1{font-size:20px; font-weight:650; letter-spacing:-0.01em;}
+  .sub{color:var(--muted); font-size:12px; margin-top:4px;}
+  nav{display:flex; gap:4px; flex-wrap:wrap; margin:16px auto 0; max-width:1280px; padding:0 24px; border-bottom:1px solid var(--baseline);}
+  nav button{background:none; border:none; color:var(--ink2); font:inherit; font-size:13px; padding:9px 13px; cursor:pointer; border-bottom:2px solid transparent;}
+  nav button.active{color:var(--ink); border-bottom-color:var(--meta); font-weight:600;}
+  nav button:hover{color:var(--ink);}
+  main{max-width:1280px; margin:0 auto; padding:20px 24px 60px;}
+  section.tab{display:none;}
+  section.tab.active{display:block;}
+  .banner{background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--warn); border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:13.5px; color:var(--ink2);}
+  .banner b{color:var(--ink);}
+  .grid{display:grid; gap:14px;}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
+  .tile{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px 16px;}
+  .tile .lab{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em;}
+  .tile .val{font-size:26px; font-weight:650; margin-top:5px;}
+  .tile .cx{font-size:12px; color:var(--ink2); margin-top:4px;}
+  .tile .chip{display:inline-block; font-size:11px; font-weight:600; padding:1px 8px; border-radius:10px; margin-top:7px;}
+  .chip.good{background:rgba(12,163,12,.15); color:var(--good);}
+  .chip.warn{background:rgba(250,178,25,.14); color:var(--warn);}
+  .chip.serious{background:rgba(236,131,90,.14); color:var(--serious);}
+  .chip.critical{background:rgba(208,59,59,.16); color:#e66767;}
+  .cards2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); margin-top:14px;}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:16px;}
+  .card h3{font-size:14px; font-weight:650; margin-bottom:2px;}
+  .card .q{font-size:12px; color:var(--muted); margin-bottom:10px;}
+  .chartbox{position:relative; height:280px;}
+  .chartbox.tall{height:320px;} .chartbox.short{height:170px;}
+  .note{font-size:12px; color:var(--muted); margin-top:8px;}
+  table{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:6px;}
+  th{color:var(--muted); font-weight:600; text-align:right; padding:6px 8px; border-bottom:1px solid var(--baseline); font-size:11.5px;}
+  td{padding:6px 8px; text-align:right; border-bottom:1px solid var(--grid); font-variant-numeric:tabular-nums; color:var(--ink2);}
+  th:first-child, td:first-child{text-align:left;}
+  td.co{color:var(--ink); font-weight:600;}
+  .neg{color:#e66767;} .pos{color:var(--good);}
+  .swatch{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:7px; vertical-align:baseline;}
+  details{margin-top:8px;} summary{cursor:pointer; color:var(--muted); font-size:12px;}
+  .narr{margin-top:14px;}
+  .narr details{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin-top:8px;}
+  .narr summary{color:var(--ink); font-size:13.5px; font-weight:600;}
+  .narr p{color:var(--ink2); font-size:13px; margin-top:8px;}
+  .src{color:var(--muted); font-size:11px;}
+  .statebar{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+  .statebar .tile{flex:1; min-width:200px;}
+  .legendline{font-size:12px; color:var(--ink2); margin-bottom:6px;}
+  h2{font-size:16px; font-weight:650; margin:6px 0 4px;}
+  .pagq{color:var(--muted); font-size:13px; margin-bottom:14px;}
+  footer{max-width:1280px; margin:0 auto; padding:0 24px 40px; color:var(--muted); font-size:11.5px;}
+  a{color:var(--meta);}
+</style>
+</head>
+<body>
+<header>
+  <h1>CSP Capex Intelligence Dashboard</h1>
+  <div class="sub">Hyperscaler AI-infrastructure capex cycle &middot; FY2020&ndash;FY2030E &middot; Data: FactSet consensus (Jul 2026), NSR 1Q26 Bibles, J.P. Morgan AI Capex 2.0, Morgan Stanley, UBS, Counterpoint &middot; Actuals through FY2025, 1Q26 guides overlaid</div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<footer>Blueprint: <code>CSP_Capex_dashboard.md</code>. Consensus (FactSet) lags latest company guidance; both are shown where they differ. Not investment advice.</footer>
+
+<script>
+/* ---------- palette & helpers ---------- */
+const C = {META:'#3987e5', MSFT:'#199e70', GOOGL:'#c98500', AMZN:'#9085e9', AGG:'#c3c2b7'};
+const COS = ['META','MSFT','GOOGL','AMZN'];
+const YRS = CSP_DATA.metadata.years;
+const AEND = CSP_DATA.metadata.actualEnd;           // 2025
+const D = CSP_DATA.companies;
+const sum = (arr)=>arr.reduce((a,b)=>a+(b??0),0);
+const agg = (key)=>YRS.map((_,i)=>{const vs=COS.map(c=>D[c][key][i]); return vs.every(v=>v!=null)? sum(vs): null;}); /* aggregate only with full 4-company coverage (MSFT consensus ends FY2029) */
+const ratio=(a,b)=>a==null||b==null||b===0?null:a/b;
+const pct=(a,b)=>a==null||b==null?null:a/b*100;
+const fm=(v,d=1)=>v==null?'–':v.toFixed(d);
+const bn=(v)=>v==null?'–':(v/1000).toFixed(0);
+
+const REV=agg('revenue'), CAP=agg('capex'), DA=agg('da'), EBIT=agg('ebit'), OCF=agg('ocf'), FCF=agg('fcf');
+
+/* Chart.js global defaults */
+Chart.defaults.color='#898781';
+Chart.defaults.borderColor='#2c2c2a';
+Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",sans-serif';
+Chart.defaults.font.size=11;
+Chart.defaults.plugins.legend.labels.boxWidth=10;
+Chart.defaults.plugins.legend.labels.boxHeight=10;
+Chart.defaults.plugins.tooltip.backgroundColor='#262624';
+Chart.defaults.plugins.tooltip.borderColor='rgba(255,255,255,0.12)';
+Chart.defaults.plugins.tooltip.borderWidth=1;
+Chart.defaults.animation=false;
+
+/* threshold-line plugin */
+const thresh = {
+  id:'thresh',
+  afterDraw(chart, args, opts){
+    if(!opts.lines) return;
+    const {ctx, chartArea:{left,right}, scales:{y}} = chart;
+    opts.lines.forEach(l=>{
+      if(y.max < l.v || y.min > l.v) return;
+      const yy = y.getPixelForValue(l.v);
+      ctx.save(); ctx.strokeStyle=l.c||'#898781'; ctx.setLineDash([5,4]); ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(left,yy); ctx.lineTo(right,yy); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle=l.c||'#898781'; ctx.font='10.5px system-ui';
+      ctx.textAlign='right'; ctx.fillText(l.t, right-4, yy-4); ctx.restore();
+    });
+  }
+};
+Chart.register(thresh);
+
+/* consensus-region shading plugin (vertical band beyond actualEnd) */
+const consensusBand = {
+  id:'consensusBand',
+  beforeDraw(chart, args, opts){
+    if(!opts.enabled) return;
+    const {ctx, chartArea:{top,bottom,right}, scales:{x}} = chart;
+    const i = YRS.indexOf(AEND);
+    if(i<0 || i>=YRS.length-1) return;
+    const xx = (x.getPixelForValue(i)+x.getPixelForValue(i+1))/2;
+    ctx.save(); ctx.fillStyle='rgba(255,255,255,0.035)';
+    ctx.fillRect(xx, top, right-xx, bottom-top);
+    ctx.fillStyle='#898781'; ctx.font='10.5px system-ui'; ctx.textAlign='left';
+    ctx.fillText('consensus →', xx+6, top+12); ctx.restore();
+  }
+};
+Chart.register(consensusBand);
+
+function lineDS(label,data,color,extra={}){
+  return Object.assign({label, data, borderColor:color, backgroundColor:color,
+    borderWidth:2, pointRadius:2.5, pointHoverRadius:5, tension:0.15, spanGaps:false}, extra);
+}
+function mkChart(id, cfg){ new Chart(document.getElementById(id), cfg); }
+const yGrid = {grid:{color:'#2c2c2a'}, border:{color:'#383835'}};
+const xNoGrid = {grid:{display:false}, border:{color:'#383835'}};
+
+/* ---------- static research data (guides & qualitative) ---------- */
+const GUIDES = [
+  {co:'META', fy25:69.7, guide:'$125–145bn', mid:135, note:'raised +$10bn Apr-26 on component pricing', jpm27:200, jpm28:225},
+  {co:'MSFT', fy25:116.6, guide:'~$190bn CY26', mid:190, note:'+~$25bn component inflation in outlook', jpm27:240, jpm28:300},
+  {co:'GOOGL', fy25:91.4, guide:'$175–185bn', mid:180, note:'2027 to “significantly increase”', jpm27:300, jpm28:350},
+  {co:'AMZN', fy25:131.8, guide:'~$200bn', mid:200, note:'unchanged, +56% YoY', jpm27:300, jpm28:350},
+];
+const SPREAD26 = {MSFT:{rev:16,cost:5},GOOGL:{rev:20,cost:13},AMZN:{rev:15,cost:12},META:{rev:26,cost:35}};
+const AI_MIX = {years:['2024','2025','2026E'], ai:[148,288,575], nonai:[80,92,100]};
+const BOX_SIL = {years:['2026E','2027E','2028E','2029E','2030E'], box:[280,480,580,590,585], sil:[340,480,555,730,815]}; /* JPM Fig 13/14 approx: box stabilizes $580-590bn; accelerators $340bn->$800bn+ */
+const ACCEL = {years:['2023','2024','2025','2026E','2027E'], gpu:[1.8,5.0,6.9,9.5,10.9], asic:[1.5,2.4,3.2,6.8,12.4]}; /* JPM Fig 10 (units MM): GPU=NVDA+AMD, ASIC=TPU+Trainium+MTIA+Maia */
+const MEMPX = [
+  ['Server DDR5 (contract, QoQ)','+65–80%','+100–110%','+40–45%','+10%'],
+  ['Mobile LPDDR5','+45–50%','+50–55%','+80–85%','+5%'],
+  ['PC SoDIMM DDR5','+30–40%','+110–120%','+30–40%','+5%'],
+  ['Server NVMe (NAND)','+40–60%','+110%','+50–60%','+20%'],
+];
+const SIGNALS_L = [
+  ['L1','Capex guidance revisions','First cut/deferral by any big-4','All raised at 1Q26; 2026/27 consensus +9/+19% in-quarter','good'],
+  ['L2','Supply-vs-demand language (0–2)','“Capacity ahead of demand”','2.0 — all four supply-constrained through 2026','good'],
+  ['L3','Backlog/RPO vs revenue growth','RPO flattening or concentration unwind','MSFT $627bn (+99%), GOOGL $462bn, AWS $364bn+, ORCL $638bn','good'],
+  ['L4','Memory contract price momentum','Falling >10% QoQ','+67% QoQ 2Q26; +32%/+18% expected 3Q/4Q26','warn'],
+  ['L5','TSMC AI order book / CoWoS','Trim to AI outlook','Mid-to-high-50s% AI CAGR reiterated Apr-26; CoWoS 93k→170k→280k wpm','good'],
+  ['L6','Credit access: IG spreads, project LTC','Spread widening; failed deals','Wide open; >$300bn YTD issuance; LTC 85–95%','warn'],
+  ['L7','AI-lab funding health','Lab round failure / renegotiation','OpenAI >$25bn ARR; Anthropic ~$50bn run-rate; >$1tn commitments','warn'],
+];
+const SIGNALS_C = [
+  ['C1','Replatforming spread (rev−cash cost YoY)','<0 two quarters','MSFT +11 / GOOGL +7 / AMZN +3 / META −9','warn'],
+  ['C2','ΔOI / ΔD&A absorption ratio','<1.0x','2026E: META 0.68 / AMZN 1.22 / MSFT 1.78 / GOOGL 3.26','warn'],
+  ['C3','Capex / OCF','≥0.80 stress; ≥1.0 deficit','Big-4 0.94x 2026E — in stress zone','serious'],
+  ['C4','FCF margin (big-4)','<10% strained; <0 critical','2.6% 2026E; META & AMZN negative','serious'],
+  ['C5','Cloud revenue growth','Decelerating while capex >40%','+41% YoY and accelerating','good'],
+];
+const SIGNALS_G = [
+  ['G1','D&A/revenue vs projection','Actual above model','Agg 8.2% FY25 → ~13% FY28E, on track','good'],
+  ['G2','Net leverage & off-BS obligations','Sustained net debt at any big-4','All near net cash; ORCL 2.7x net; off-BS growing','warn'],
+  ['G3','Depreciation-life changes / impairments','Shortened GPU lives, write-downs','None disclosed','good'],
+];
+
+/* ---------- layout ---------- */
+const TABS = ['Command Center','Capex Trends','ROI Monitor','Funding','Supply Chain','Power & Constraints','Signals & Scenarios'];
+const nav = document.getElementById('nav');
+const main = document.getElementById('main');
+TABS.forEach((t,i)=>{
+  const b=document.createElement('button'); b.textContent=t; if(i===0)b.classList.add('active');
+  b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    document.querySelectorAll('section.tab').forEach(x=>x.classList.remove('active'));
+    document.getElementById('tab'+i).classList.add('active');};
+  nav.appendChild(b);
+  const s=document.createElement('section'); s.className='tab'+(i===0?' active':''); s.id='tab'+i; main.appendChild(s);
+});
+const T=(i)=>document.getElementById('tab'+i);
+
+/* ===== TAB 0: COMMAND CENTER ===== */
+const i26=YRS.indexOf(2026), i25=YRS.indexOf(2025), i24=YRS.indexOf(2024);
+const capOcf26=CAP[i26]/OCF[i26], fcfM26=FCF[i26]/REV[i26]*100, capYoY25=(CAP[i25]/CAP[i24]-1)*100, capYoY26=(CAP[i26]/CAP[i25]-1)*100;
+T(0).innerHTML = `
+<div class="banner"><b>Cycle stage: late expansion, supply-gated.</b> Spending accelerating (+73% FY25, ~+70% guided FY26); ROI intact at MSFT/GOOGL/AMZN with Meta in overdrive; funding has shifted from cash flow to capital markets; power, memory and packaging gate deployment. Alerts: Capex/OCF crosses the 0.80x stress line sector-wide in 2026E &middot; META &amp; AMZN FCF negative 2026E &middot; memory affordability risk rising.</div>
+<div class="grid kpis">
+  <div class="tile"><div class="lab">Big-4 capex FY25</div><div class="val">$${bn(CAP[i25])}bn</div><div class="cx">+${capYoY25.toFixed(0)}% YoY &middot; 1Q26 ran +88% YoY</div><span class="chip good">Accelerating</span></div>
+  <div class="tile"><div class="lab">FY26E capex (guides)</div><div class="val">$700–725bn</div><div class="cx">consensus $${bn(CAP[i26])}bn (+${capYoY26.toFixed(0)}%)</div><span class="chip good">Raised at 1Q26</span></div>
+  <div class="tile"><div class="lab">Capex / OCF (big-4)</div><div class="val">${capOcf26.toFixed(2)}x</div><div class="cx">FY26E &middot; 0.69x FY25 &middot; stress ≥0.80x</div><span class="chip serious">Stress zone</span></div>
+  <div class="tile"><div class="lab">FCF margin (big-4)</div><div class="val">${fcfM26.toFixed(1)}%</div><div class="cx">FY26E &middot; was 16.4% FY24 &middot; META/AMZN &lt; 0</div><span class="chip serious">Trough year</span></div>
+  <div class="tile"><div class="lab">AI share of DC capex</div><div class="val">~85%</div><div class="cx">$575bn of $675bn 2026E &middot; doubling again</div><span class="chip warn">Mix shift</span></div>
+  <div class="tile"><div class="lab">Disclosed backlog / RPO</div><div class="val">~$2.1tn</div><div class="cx">MSFT 627 &middot; ORCL 638 &middot; GOOGL 462 &middot; AWS 364+</div><span class="chip good">Demand visibility</span></div>
+</div>
+<div class="statebar">
+  <div class="tile"><div class="lab">Axis: Spending</div><div class="val" style="font-size:18px;color:var(--good)">+1 Strong</div><div class="cx">Guides raised; supply-constrained language everywhere</div></div>
+  <div class="tile"><div class="lab">Axis: Returns</div><div class="val" style="font-size:18px;color:var(--warn)">0 Mixed</div><div class="cx">3 of 4 pass the replatforming test; Meta fails (−9pt spread)</div></div>
+  <div class="tile"><div class="lab">Axis: Funding</div><div class="val" style="font-size:18px;color:var(--serious)">−1 Stretched</div><div class="cx">Capex/OCF 0.94x; >$300bn YTD debt; $85bn GOOGL equity raise</div></div>
+</div>
+<div class="narr">
+  <details open><summary>1 &middot; The capex supercycle is re-accelerating, not peaking</summary><p>$237bn (2024) → $409bn (2025) → $700–725bn guided (2026E): a third straight year of 60%+ growth. 2026 is likely the <b>growth-rate</b> peak (~70%); 2027 decelerates to +17–21% but the <b>level</b> keeps climbing toward $815bn–$1.1tn. A growth-rate peak with rising levels is mid-cycle, not a turn. <span class="src">[Excel][NSR-C][JPM]</span></p></details>
+  <details><summary>2 &middot; AI silicon is eating the capex budget</summary><p>AI capex $148bn → $288bn → ~$575bn (2026E) while non-AI is flat ~$100bn. ASICs go from 32% to ~53% of accelerator units by 2027 (TCO 30–40% below merchant GPU). JPM: data-center <i>box</i> capex plateaus ~$580–590bn from 2028 while accelerator capex climbs to >$800bn by 2030 — the durable growth is short-lived silicon. <span class="src">[NSR-C][JPM]</span></p></details>
+  <details><summary>3 &middot; ROI: three of four pass, Meta is in overdrive</summary><p>2026E cash-cost vs revenue spread: MSFT +11pt, GOOGL +7pt, AMZN +3pt, META −9pt. Cloud revenue is accelerating into the spend (+41% YoY). The cost: big-4 FCF $235bn → $51bn (2026E). D&amp;A wave from 2025–26 capex lands 2027–29 regardless of what happens next. <span class="src">[NSR-C][CALC]</span></p></details>
+  <details><summary>4 &middot; The financing regime changed</summary><p>YTD-26: >$300bn AI/DC debt issuance; big-5 alone $107bn USD + $62bn FX + $22bn project bonds; Alphabet raised $85bn of equity. JPM: $5.5tn AI capex through 2030, ~$4.1tn debt-financed, with a $1.4tn “alternative capital” hole. Off-balance-sheet leases/SPVs (MSFT $197bn, META $183bn + Hyperion) are shadow capex. <span class="src">[JPM]</span></p></details>
+  <details><summary>5 &middot; Physical constraints gate everything</summary><p>Power: 138GW build through 2030, 7-yr interconnect queues, ~5-yr turbine leads, >90GW behind-the-meter announced. Memory: DRAM undersupplied to at least 2Q28, server DDR5 ~3x in two quarters, industry revenue $992bn → $1.76tn 2027E. Foundry: TSMC committed into 2027, capex $56bn → ~$75bn. Component inflation is itself raising capex guides (META +$10bn, MSFT +$25bn). <span class="src">[JPM][UBS-M][NSR-F][MS]</span></p></details>
+</div>`;
+
+/* ===== TAB 1: CAPEX TRENDS ===== */
+T(1).innerHTML = `
+<h2>Capex Trends &amp; Trajectory</h2><div class="pagq">How much, how fast, by whom — and is guidance still climbing?</div>
+<div class="grid cards2">
+  <div class="card" style="grid-column:1/-1">
+    <h3>Big-4 capex, FY2020–FY2030E ($bn)</h3><div class="q">Stacked by company; shaded region = FactSet consensus. MSFT coverage ends FY2029 — the FY2030 stack and all big-4 aggregate series exclude years with incomplete coverage.</div>
+    <div class="chartbox tall"><canvas id="c1"></canvas></div>
+    <div class="chartbox short" style="margin-top:10px"><canvas id="c2"></canvas></div>
+    <div class="note">Growth-rate peak ≈ 2026 (+69%); 2027 +17%; consensus shows a 2028 flat-spot (+3%) — the year base and bear cases first diverge. Level peak not visible before 2030 in any current forecast.</div>
+    <details><summary>Data table</summary><table id="tblCapex"></table></details>
+  </div>
+  <div class="card">
+    <h3>Capex intensity (capex / revenue)</h3><div class="q">Reference band: 15–35% = build-out; >35% = peak intensity</div>
+    <div class="chartbox"><canvas id="c3"></canvas></div>
+    <div class="note">2026E: META 52% &middot; MSFT 46% &middot; GOOGL 38% &middot; AMZN 24% &middot; big-4 36% (vs 17% in 2024).</div>
+  </div>
+  <div class="card">
+    <h3>AI vs non-AI capex ($bn)</h3><div class="q">The entire cycle is AI — non-AI capex is flat [NSR-C]</div>
+    <div class="chartbox"><canvas id="c4"></canvas></div>
+    <div class="note">AI capex +95% in 2025, doubling again in 2026E to ~$575bn (~85% of DC capex).</div>
+  </div>
+  <div class="card">
+    <h3>Data-center box vs AI-silicon capex ($bn, JPM)</h3><div class="q">Boxes plateau from 2028; silicon keeps compounding (incl. replacement)</div>
+    <div class="chartbox"><canvas id="c5"></canvas></div>
+    <div class="note">Financing implication: long-lease DC deals get dwarfed by GPU/ASIC financings (>$3tn over 5 yrs) [JPM].</div>
+  </div>
+  <div class="card">
+    <h3>Guidance vs consensus (FY26)</h3><div class="q">Latest company guides supersede consensus in the charts&rsquo; shaded region</div>
+    <table>
+      <tr><th>Company</th><th>FY25A</th><th>FY26 guide</th><th>JPM FY27E</th><th>JPM FY28E</th><th style="text-align:left">Note</th></tr>
+      ${GUIDES.map(g=>`<tr><td class="co"><span class="swatch" style="background:${C[g.co]}"></span>${g.co}</td><td>$${g.fy25}bn</td><td>${g.guide}</td><td>$${g.jpm27}bn</td><td>$${g.jpm28}bn</td><td style="text-align:left">${g.note}</td></tr>`).join('')}
+    </table>
+    <div class="note">1Q26 season revised sell-side 2026/27 hyperscale capex expectations +9%/+19% [NSR-C]. JPM top-4 track: $320bn → $575bn → $860bn (2027E).</div>
+  </div>
+</div>`;
+
+const conAlpha=(i)=>YRS[i]>AEND?'99':'ff'; // consensus bars lighter
+mkChart('c1',{type:'bar',data:{labels:YRS,datasets:COS.map(c=>({label:c,
+  data:D[c].capex.map(v=>v==null?null:v/1000),
+  backgroundColor:YRS.map((y,i)=>C[c]+(y>AEND?'80':'e6')), borderColor:C[c], borderWidth:0, stack:'s',
+  borderRadius:2, categoryPercentage:0.72}))},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true}, tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y?.toFixed(0)}bn`}}},
+  scales:{x:{...xNoGrid, stacked:true}, y:{...yGrid, stacked:true, title:{display:true,text:'$bn'}}}}});
+mkChart('c2',{type:'line',data:{labels:YRS,datasets:[lineDS('Big-4 capex YoY %',YRS.map((y,i)=>i===0||CAP[i]==null||CAP[i-1]==null?null:(CAP[i]/CAP[i-1]-1)*100),C.AGG,{pointRadius:3})]},
+  options:{maintainAspectRatio:false, plugins:{legend:{display:false}, consensusBand:{enabled:true}, thresh:{lines:[{v:0,t:'0%',c:'#52514e'}]},
+  title:{display:true,text:'Aggregate YoY growth (%)',color:'#c3c2b7',font:{size:11.5},align:'start'}},
+  scales:{x:xNoGrid, y:{...yGrid, ticks:{callback:v=>v+'%'}}}}});
+document.getElementById('tblCapex').innerHTML =
+ `<tr><th>$bn</th>${YRS.map(y=>`<th>${y}${y>AEND?'E':''}</th>`).join('')}</tr>`+
+ COS.map(c=>`<tr><td class="co">${c}</td>${D[c].capex.map(v=>`<td>${v==null?'–':(v/1000).toFixed(1)}</td>`).join('')}</tr>`).join('')+
+ `<tr><td class="co">Big-4</td>${CAP.map(v=>`<td>${v==null?'–':(v/1000).toFixed(0)}</td>`).join('')}</tr>`;
+
+mkChart('c3',{type:'line',data:{labels:YRS,datasets:[...COS.map(c=>lineDS(c,YRS.map((_,i)=>pct(D[c].capex[i],D[c].revenue[i])),C[c])),
+  lineDS('Big-4',YRS.map((_,i)=>pct(CAP[i],REV[i])),C.AGG,{borderDash:[5,4],pointRadius:0})]},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true}, thresh:{lines:[{v:35,t:'35% peak zone',c:'#ec835a'},{v:15,t:'15%',c:'#52514e'}]},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(0)}%`}}},
+  scales:{x:xNoGrid, y:{...yGrid, ticks:{callback:v=>v+'%'}}}}});
+mkChart('c4',{type:'bar',data:{labels:AI_MIX.years,datasets:[
+  {label:'AI capex',data:AI_MIX.ai,backgroundColor:'#3987e5e6',stack:'s',borderRadius:2},
+  {label:'Non-AI capex',data:AI_MIX.nonai,backgroundColor:'#38383599',stack:'s',borderRadius:2}]},
+  options:{maintainAspectRatio:false,scales:{x:{...xNoGrid,stacked:true},y:{...yGrid,stacked:true,title:{display:true,text:'$bn'}}}}});
+mkChart('c5',{type:'bar',data:{labels:BOX_SIL.years,datasets:[
+  {label:'DC box & non-silicon',data:BOX_SIL.box,backgroundColor:'#38383599',stack:'s',borderRadius:2},
+  {label:'GPU & ASIC (accelerators)',data:BOX_SIL.sil,backgroundColor:'#9085e9e6',stack:'s',borderRadius:2}]},
+  options:{maintainAspectRatio:false,scales:{x:{...xNoGrid,stacked:true},y:{...yGrid,stacked:true,title:{display:true,text:'$bn'}}}}});
+
+/* ===== TAB 2: ROI MONITOR ===== */
+T(2).innerHTML = `
+<h2>ROI &amp; Replatforming Monitor</h2><div class="pagq">Is the spending earning its keep? Pass = cash costs grow slower than revenue, leaving room to absorb the D&amp;A wave.</div>
+<div class="grid cards2">
+  <div class="card">
+    <h3>Replatforming spread, 2026E (rev YoY − cash-cost YoY, pt)</h3><div class="q">Below zero = costs outrunning revenue [NSR-C]</div>
+    <div class="chartbox"><canvas id="c6"></canvas></div>
+    <div class="note">Meta is the outlier by choice (Superintelligence Labs, pre-revenue products), not ad weakness (1Q26 revenue +33%). Trigger: a <b>second</b> company negative for 2 consecutive quarters.</div>
+  </div>
+  <div class="card">
+    <h3>Absorption ratio: Δ operating income / Δ D&amp;A</h3><div class="q">&lt;1.0x = depreciation outrunning the income it generates</div>
+    <div class="chartbox"><canvas id="c7"></canvas></div>
+    <div class="note">2026E: META 0.68 &middot; AMZN 1.22 &middot; MSFT 1.78 &middot; GOOGL 3.26. Early-year values are noisy (small denominators) — read from 2024 on.</div>
+  </div>
+  <div class="card">
+    <h3>D&amp;A / revenue — the committed wave</h3><div class="q">D&amp;A from 2025–26 capex arrives 2027–29 regardless of future decisions</div>
+    <div class="chartbox"><canvas id="c8"></canvas></div>
+    <div class="note">META reaches 17.5% by FY28E; big-4 aggregate 8.2% → ~13%. Watch for depreciation-life changes (G3).</div>
+  </div>
+  <div class="card">
+    <h3>EBIT margin</h3><div class="q">The replatforming verdict: margins hold while D&amp;A surges = pass</div>
+    <div class="chartbox"><canvas id="c9"></canvas></div>
+    <div class="note">MSFT stable ~46.6% while D&amp;A grows +65%; GOOGL expanding to ~35%; META compresses 41% → 36% 2026E; AMZN grinding higher.</div>
+  </div>
+  <div class="card" style="grid-column:1/-1">
+    <h3>Demand catch-up &amp; monetization</h3><div class="q">The race that decides the cycle: cloud revenue vs capex</div>
+    <div class="grid kpis">
+      <div class="tile"><div class="lab">Public cloud growth 1Q26</div><div class="val">+41%</div><div class="cx">AWS 28 &middot; Azure 40 &middot; GCP 63 &middot; OCI 85 (% YoY)</div><span class="chip good">Accelerating</span></div>
+      <div class="tile"><div class="lab">Token processing (Google)</div><div class="val">3.2 quadrillion/mo</div><div class="cx">+7x YoY; enterprises exhausting 2026 AI budgets in months</div><span class="chip good">Agentic step-change</span></div>
+      <div class="tile"><div class="lab">AI-lab ARR</div><div class="val">$25bn / ~$50bn</div><div class="cx">OpenAI ARR / Anthropic run-rate; >$1tn compute commitments</div><span class="chip warn">Circularity watch</span></div>
+      <div class="tile"><div class="lab">Per-token inference cost</div><div class="val">−60–70%/yr</div><div class="cx">Efficiency re-absorbed by usage (Jevons); JPM fear = costs stall adoption</div><span class="chip warn">Affordability</span></div>
+    </div>
+  </div>
+</div>`;
+
+mkChart('c6',{type:'bar',data:{labels:COS,datasets:[{label:'Spread (pt)',
+  data:COS.map(c=>SPREAD26[c].rev-SPREAD26[c].cost), backgroundColor:COS.map(c=>C[c]+'e6'), borderRadius:3}]},
+  options:{maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}, thresh:{lines:[]},
+  tooltip:{callbacks:{label:ctx=>{const c=ctx.label; return ` revenue +${SPREAD26[c].rev}% vs cash cost +${SPREAD26[c].cost}% → ${ctx.parsed.x>0?'+':''}${ctx.parsed.x}pt`;}}}},
+  scales:{x:{...yGrid, ticks:{callback:v=>(v>0?'+':'')+v+'pt'}}, y:{grid:{display:false}, border:{color:'#383835'}, ticks:{color:'#c3c2b7'}}}}});
+const absR=(c)=>YRS.map((_,i)=>{if(i===0)return null; const e=D[c].ebit, d=D[c].da;
+  if([e[i],e[i-1],d[i],d[i-1]].some(v=>v==null))return null; const dd=d[i]-d[i-1]; if(dd<=0)return null;
+  const r=(e[i]-e[i-1])/dd; return r>6?null:r;});
+mkChart('c7',{type:'line',data:{labels:YRS,datasets:COS.map(c=>lineDS(c,absR(c),C[c]))},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true}, thresh:{lines:[{v:1,t:'1.0x floor',c:'#d03b3b'},{v:2,t:'2.0x comfortable',c:'#0ca30c'}]},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(2)}x`}}},
+  scales:{x:xNoGrid, y:{...yGrid, min:0, max:6, ticks:{callback:v=>v+'x'}}}}});
+mkChart('c8',{type:'line',data:{labels:YRS,datasets:[...COS.map(c=>lineDS(c,YRS.map((_,i)=>pct(D[c].da[i],D[c].revenue[i])),C[c])),
+  lineDS('Big-4',YRS.map((_,i)=>pct(DA[i],REV[i])),C.AGG,{borderDash:[5,4],pointRadius:0})]},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true}, tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(1)}%`}}},
+  scales:{x:xNoGrid, y:{...yGrid, ticks:{callback:v=>v+'%'}}}}});
+mkChart('c9',{type:'line',data:{labels:YRS,datasets:COS.map(c=>lineDS(c,YRS.map((_,i)=>pct(D[c].ebit[i],D[c].revenue[i])),C[c]))},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true}, tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(1)}%`}}},
+  scales:{x:xNoGrid, y:{...yGrid, ticks:{callback:v=>v+'%'}}}}});
+
+/* ===== TAB 3: FUNDING ===== */
+T(3).innerHTML = `
+<h2>Funding &amp; Balance Sheet</h2><div class="pagq">Who pays for this, and what breaks first? The cycle now runs through credit markets, not just P&amp;Ls.</div>
+<div class="grid cards2">
+  <div class="card">
+    <h3>Capex / operating cash flow</h3><div class="q">≥0.80x = external funding becomes structural; ≥1.0x = cash deficit</div>
+    <div class="chartbox"><canvas id="c10"></canvas></div>
+    <div class="note">Big-4 crosses 0.80x in 2026E (0.94x) — exactly when the issuance wave began. 2026E: AMZN 1.09 &middot; META 0.99 &middot; GOOGL 0.88 &middot; MSFT 0.83.</div>
+  </div>
+  <div class="card">
+    <h3>Free-cash-flow margin</h3><div class="q">The cash cost of the cycle; below zero = externally funded growth</div>
+    <div class="chartbox"><canvas id="c11"></canvas></div>
+    <div class="note">Big-4 FCF: $235bn (FY24) → $195bn → <b>$51bn (FY26E)</b>; recovery from 2028E as OCF compounds.</div>
+  </div>
+  <div class="card">
+    <h3>2026 YTD external funding (announced)</h3><div class="q">JPM, as of 16 Jun 2026</div>
+    <table>
+      <tr><th style="text-align:left">Channel</th><th>Amount</th><th style="text-align:left">Detail</th></tr>
+      <tr><td>USD senior unsecured (big-5)</td><td>$107bn</td><td style="text-align:left">near-record IG supply</td></tr>
+      <tr><td>Foreign-currency bonds</td><td>$62bn</td><td style="text-align:left">GOOGL ~$31bn eq. across 5 ccys; AMZN similar</td></tr>
+      <tr><td>Project-finance bonds</td><td>$22bn</td><td style="text-align:left">tied to DC campuses; LTC 85–95%</td></tr>
+      <tr><td>Equity</td><td>$110bn</td><td style="text-align:left">GOOGL $85bn raise; ORCL $25bn ATM</td></tr>
+      <tr><td class="co">Total AI/DC-related debt YTD</td><td class="co">>$300bn</td><td style="text-align:left">largest driver of 2026 IG issuance</td></tr>
+    </table>
+    <div class="note">Milestone to watch: Microsoft&rsquo;s first IG bond in 5+ years, expected C2H26 — the last internally-funded ramp goes external.</div>
+  </div>
+  <div class="card">
+    <h3>JPM $5.5tn funding stack, 2026–2030</h3><div class="q">How the buildout gets paid for</div>
+    <div id="fstack"></div>
+    <div class="note">~$4.1tn debt-financed. The <b>$1.4tn &ldquo;alternative capital&rdquo;</b> tranche is the system&rsquo;s soft spot — GPU/ASIC financings (>$3tn over 5 yrs) with unsolved asset-life/duration mismatch.</div>
+  </div>
+  <div class="card" style="grid-column:1/-1">
+    <h3>Shadow capex: off-balance-sheet &amp; funding gaps</h3><div class="q">Obligations building beyond reported capex [JPM]</div>
+    <table>
+      <tr><th style="text-align:left">Company</th><th>3-yr funding gap</th><th>Off-BS / commitments</th><th style="text-align:left">Funding stance</th></tr>
+      <tr><td class="co"><span class="swatch" style="background:${C.META}"></span>META</td><td>~$97bn</td><td>$238bn purchase commitments; $183bn leases not commenced; Hyperion SPV ($28bn RVGs)</td><td style="text-align:left">$25bn bond post-1Q; equity raise &ldquo;considered&rdquo;; buybacks paused</td></tr>
+      <tr><td class="co"><span class="swatch" style="background:${C.MSFT}"></span>MSFT</td><td>$90–130bn/yr by FY27–28</td><td>$63bn finance leases; $197bn DC leases not commenced (through FY31)</td><td style="text-align:left">Unfunded; debut IG issuance expected C2H26</td></tr>
+      <tr><td class="co"><span class="swatch" style="background:${C.GOOGL}"></span>GOOGL</td><td>pre-funded</td><td>~$37bn credit backstops (incl. Anthropic); leases growing</td><td style="text-align:left">$51bn notes + $85bn equity — aggressively pre-funding FY27–28</td></tr>
+      <tr><td class="co"><span class="swatch" style="background:${C.AMZN}"></span>AMZN</td><td>~$97bn</td><td>>$225bn Trainium revenue commitments (Anthropic/OpenAI)</td><td style="text-align:left">$67bn bonds + $17.5bn term loan = $85bn new capacity in 6 months</td></tr>
+      <tr><td class="co">ORCL</td><td>~$37bn FY27</td><td>$261bn lease commitments off-BS; net leverage 2.7x</td><td style="text-align:left">The sector&rsquo;s canary: most external-funding-dependent; $75bn customer prepays improving mix</td></tr>
+    </table>
+  </div>
+</div>`;
+
+mkChart('c10',{type:'line',data:{labels:YRS,datasets:[...COS.map(c=>lineDS(c,YRS.map((_,i)=>ratio(D[c].capex[i],D[c].ocf[i])),C[c])),
+  lineDS('Big-4',YRS.map((_,i)=>ratio(CAP[i],OCF[i])),C.AGG,{borderDash:[5,4],pointRadius:0})]},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true}, thresh:{lines:[{v:0.8,t:'0.80x stress',c:'#ec835a'},{v:1.0,t:'1.0x deficit',c:'#d03b3b'}]},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(2)}x`}}},
+  scales:{x:xNoGrid, y:{...yGrid, ticks:{callback:v=>v.toFixed(1)+'x'}}}}});
+mkChart('c11',{type:'line',data:{labels:YRS,datasets:[...COS.map(c=>lineDS(c,YRS.map((_,i)=>pct(D[c].fcf[i],D[c].revenue[i])),C[c])),
+  lineDS('Big-4',YRS.map((_,i)=>pct(FCF[i],REV[i])),C.AGG,{borderDash:[5,4],pointRadius:0})]},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true}, thresh:{lines:[{v:0,t:'0%',c:'#d03b3b'},{v:10,t:'10% healthy',c:'#52514e'}]},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y?.toFixed(1)}%`}}},
+  scales:{x:xNoGrid, y:{...yGrid, ticks:{callback:v=>v+'%'}}}}});
+/* funding stack as HTML bar */
+(function(){
+  const parts=[['Organic cash flow',1.0,'#199e70'],['HG bonds',2.1,'#3987e5'],['Leveraged finance',0.4,'#6da7ec'],['Securitized',0.3,'#86b6ef'],['Equity',0.4,'#c98500'],['Alternative capital (TBD)',1.4,'#383835']];
+  const tot=5.5;
+  document.getElementById('fstack').innerHTML =
+   `<div style="display:flex;height:34px;border-radius:6px;overflow:hidden;margin-top:8px">${parts.map(p=>`<div title="${p[0]}: $${p[1]}tn" style="width:${p[1]/tot*100}%;background:${p[2]};border-right:2px solid var(--surface)"></div>`).join('')}</div>
+    <table style="margin-top:10px">${parts.map(p=>`<tr><td style="text-align:left"><span class="swatch" style="background:${p[2]}"></span>${p[0]}</td><td>$${p[1].toFixed(1)}tn</td><td>${(p[1]/tot*100).toFixed(0)}%</td></tr>`).join('')}</table>`;
+})();
+
+/* ===== TAB 4: SUPPLY CHAIN ===== */
+T(4).innerHTML = `
+<h2>AI Supply Chain</h2><div class="pagq">What CSP capex means for vendors — and what vendor signals say back about the cycle.</div>
+<div class="grid cards2">
+  <div class="card">
+    <h3>AI accelerator shipments (units, MM) — GPU vs ASIC</h3><div class="q">ASICs pass 50% of units in 2027; shipping ~3x faster than GPUs [JPM]</div>
+    <div class="chartbox"><canvas id="c12"></canvas></div>
+    <div class="note">TCO 30–40% below merchant GPU; $30–40bn/GW vs $50bn+/GW. Every hyperscaler fields a custom program (TPU, Trainium, Maia, MTIA + OpenAI Titan).</div>
+  </div>
+  <div class="card">
+    <h3>Memory contract prices (QoQ)</h3><div class="q">The acute 2026 constraint — and a capex-inflation driver [CPR][UBS-M]</div>
+    <table>
+      <tr><th style="text-align:left">Segment</th><th>4Q25</th><th>1Q26</th><th>2Q26E</th><th>3Q26E</th></tr>
+      ${MEMPX.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}
+    </table>
+    <div class="note">Server DDR5 128GB RDIMM: $1,175 → $3,270 in two quarters. DRAM undersupplied until ≥2Q28 (sufficiency −8.1% '26E, −13.6% '27E). HBM demand +90% '26, +77% '27; vendors sold out. Memory industry revenue $992bn '26E → $1,763bn '27E (prior peak: $160bn, 2018). DRAM op margins ~80% — all-time highs. <b>UBS: hyperscaler affordability is the #1 risk.</b></div>
+  </div>
+  <div class="card">
+    <h3>Foundry &amp; advanced packaging</h3><div class="q">TSMC is the physical gate for compute [NSR-F][MS]</div>
+    <table>
+      <tr><th style="text-align:left">Metric</th><th>2025</th><th>2026E</th><th>2027E</th></tr>
+      <tr><td style="text-align:left">TSMC capex ($bn)</td><td>40</td><td>52–56 (high end)</td><td>~75 (MS)</td></tr>
+      <tr><td style="text-align:left">CoWoS capacity (k wpm)</td><td>93</td><td>~170</td><td>~280</td></tr>
+      <tr><td style="text-align:left">SoIC capacity (k wpm)</td><td>6.6</td><td>14</td><td>40</td></tr>
+      <tr><td style="text-align:left">TSMC revenue growth</td><td>+36%</td><td>>+30% (guide)</td><td>+27% cons.</td></tr>
+    </table>
+    <div class="note">Leading edge fully committed into 2027; binding constraint is <i>semicap equipment supply</i>. AI accelerator revenue CAGR mid-to-high-50s% 2025–29 reiterated. Leading-edge price hikes 5–10% in 2027; N2 capacity 70% CAGR 2026–28. Caution tile: fabless inventories 113 days, +23% vs LT average.</div>
+  </div>
+  <div class="card">
+    <h3>Networking, optics &amp; the CPU inflection</h3><div class="q">Constraints spanning every layer [NSR-C][UBS-T]</div>
+    <table>
+      <tr><th style="text-align:left">Signal</th><th style="text-align:left">Reading</th></tr>
+      <tr><td style="text-align:left">Nvidia networking</td><td style="text-align:left">$15bn/qtr, ~3x YoY; Spectrum-X > all Ethernet peers combined</td></tr>
+      <tr><td style="text-align:left">Arista</td><td style="text-align:left">AI target $3.5bn (>2x); supply-constrained ~2 years</td></tr>
+      <tr><td style="text-align:left">Cisco</td><td style="text-align:left">Hyperscale AI orders $9bn FY26 (4.5x FY25)</td></tr>
+      <tr><td style="text-align:left">Optics</td><td style="text-align:left">Orders into 2028, LTAs to 2030; EML gap >30%; CPO >$5bn opportunity</td></tr>
+      <tr><td style="text-align:left">DC CPUs (agentic)</td><td style="text-align:left">+9% QoQ; CPU-only racks ramping; head-node attach 29% → 38% by '27; server-CPU TAM $100–200bn by 2030; AMD x86 share 46%</td></tr>
+      <tr><td style="text-align:left">Vendor guides</td><td style="text-align:left">NVDA $1tn Blackwell+Rubin '25–27, $3–4tn AIDC 2030; AVGO 10GW '27, 20GW OpenAI+Anthropic thru '28, ~$100bn backlog; AMD MI450 2H26</td></tr>
+    </table>
+  </div>
+</div>`;
+mkChart('c12',{type:'bar',data:{labels:ACCEL.years,datasets:[
+  {label:'Merchant GPUs (NVDA+AMD)',data:ACCEL.gpu,backgroundColor:'#3987e5e6',stack:'s',borderRadius:2},
+  {label:'Custom ASICs/XPUs',data:ACCEL.asic,backgroundColor:'#c98500e6',stack:'s',borderRadius:2}]},
+  options:{maintainAspectRatio:false, plugins:{tooltip:{callbacks:{footer:(items)=>{const t=items.reduce((a,b)=>a+b.parsed.y,0);const as=items.find(i=>i.dataset.label.startsWith('Custom'));return as?`ASIC share: ${(as.parsed.y/t*100).toFixed(0)}%`:'';}}}},
+  scales:{x:{...xNoGrid,stacked:true},y:{...yGrid,stacked:true,title:{display:true,text:'units (MM)'}}}}});
+
+/* ===== TAB 5: POWER ===== */
+T(5).innerHTML = `
+<h2>Power &amp; Physical Constraints</h2><div class="pagq">Can the physical world absorb the announced capex? Announced capex ≠ deployed compute.</div>
+<div class="grid kpis">
+  <div class="tile"><div class="lab">DC capacity build through 2030</div><div class="val">138 GW</div><div class="cx">JPM base case (was 122GW Nov-25); consultant range 60–200GW</div><span class="chip warn">Power-gated</span></div>
+  <div class="tile"><div class="lab">Grid interconnection queue</div><div class="val">≤ 7 yrs</div><div class="cx">vs 2–3-yr DC planning cycle; ERCOT queues still growing</div><span class="chip critical">Binding</span></div>
+  <div class="tile"><div class="lab">Gas-turbine lead time</div><div class="val">~5 yrs</div><div class="cx">utility-scale; ~3 yrs even for small units; relief ~2029</div><span class="chip critical">Binding</span></div>
+  <div class="tile"><div class="lab">Behind-the-meter announced</div><div class="val">>90 GW</div><div class="cx">TX ~40GW, UT ~15GW; bridge power (recips, fuel cells) fills the gap</div><span class="chip warn">Workaround</span></div>
+  <div class="tile"><div class="lab">US electricity share (2030)</div><div class="val">9–17%</div><div class="cx">EPRI estimate for data centers, vs 3–4% today; gas = 71% of 2030 planned additions</div><span class="chip warn">Policy watch</span></div>
+  <div class="tile"><div class="lab">Emerging bottleneck</div><div class="val">Labor</div><div class="cx">Skilled powerline electricians: cost spiking, availability shrinking</div><span class="chip serious">New in Jun-26</span></div>
+</div>
+<div class="grid cards2">
+  <div class="card">
+    <h3>Company power moves</h3>
+    <table>
+      <tr><th style="text-align:left">Company</th><th style="text-align:left">Position</th></tr>
+      <tr><td class="co">MSFT</td><td style="text-align:left">+1GW added in 1Q26 alone; on track to double total footprint in 2 years; constrained through 2026</td></tr>
+      <tr><td class="co">GOOGL</td><td style="text-align:left">~15GW contracted since Jan-24; only tech giant to own a power company ($4.75bn Intersect); OG&amp;E solar deal 1.2GW</td></tr>
+      <tr><td class="co">OpenAI / Anthropic</td><td style="text-align:left">10GW+ committed each across Nvidia/AMD/Broadcom/AWS/Google — model-developer capex now sets marginal power demand</td></tr>
+      <tr><td class="co">ORCL</td><td style="text-align:left">1.2GW delivered FY26, ~1GW more expected F1Q27; GPU utilization 97.5%</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Why power reshapes the capex mix</h3>
+    <table>
+      <tr><th style="text-align:left">Fact</th><th style="text-align:left">Implication</th></tr>
+      <tr><td style="text-align:left">Ampere→Blackwell wattage ~7x; Vera Rubin rack ~200kW</td><td style="text-align:left">AI factories need utility-scale supply; silicon 60% → 70%+ of site power</td></tr>
+      <tr><td style="text-align:left">Blackwell ~100x tokens/sec/MW vs older gens</td><td style="text-align:left">Perf/W = revenue per grid interconnect — the real currency</td></tr>
+      <tr><td style="text-align:left">TPU/ASIC ~2x perf/W vs merchant GPU on inference</td><td style="text-align:left">Power scarcity is <b>why ASICs win share</b> (42% → 53% of units)</td></tr>
+      <tr><td style="text-align:left">Gas backlog clears ~2029</td><td style="text-align:left">Real de-bottlenecking is late-decade; until then, BTM + bridge power</td></tr>
+    </table>
+  </div>
+</div>`;
+
+/* ===== TAB 6: SIGNALS & SCENARIOS ===== */
+const sigRows=(rows)=>rows.map(r=>`<tr><td style="text-align:left" class="co">${r[0]}</td><td style="text-align:left">${r[1]}</td><td style="text-align:left;color:var(--muted)">${r[2]}</td><td style="text-align:left">${r[3]}</td><td><span class="chip ${r[4]}">${{good:'OK',warn:'Watch',serious:'Stress',critical:'Alert'}[r[4]]}</span></td></tr>`).join('');
+T(6).innerHTML = `
+<h2>Signals, Thresholds &amp; Scenarios</h2><div class="pagq">What would change the view — and how we'd know first. State model: Spending / Returns / Funding, each −1/0/+1.</div>
+<div class="card"><h3>Leading signals (turn the view early)</h3>
+<table><tr><th>#</th><th style="text-align:left">Signal</th><th style="text-align:left">Bearish trigger</th><th style="text-align:left">Current reading</th><th>Status</th></tr>${sigRows(SIGNALS_L)}</table></div>
+<div class="card" style="margin-top:14px"><h3>Coincident signals (confirm the state)</h3>
+<table><tr><th>#</th><th style="text-align:left">Signal</th><th style="text-align:left">Threshold</th><th style="text-align:left">Current reading</th><th>Status</th></tr>${sigRows(SIGNALS_C)}</table></div>
+<div class="card" style="margin-top:14px"><h3>Lagging signals (measure durability)</h3>
+<table><tr><th>#</th><th style="text-align:left">Signal</th><th style="text-align:left">Threshold</th><th style="text-align:left">Current reading</th><th>Status</th></tr>${sigRows(SIGNALS_G)}</table></div>
+<div class="grid cards2" style="margin-top:14px">
+  <div class="card"><h3>BASE &middot; 55% &mdash; &ldquo;Financed replatforming works&rdquo;</h3>
+  <p style="color:var(--ink2);font-size:13px;margin-top:6px">Capex grows into $815bn–$1.1tn (2027), decelerating not falling; cloud/AI revenue absorbs the 2027–28 D&amp;A crest; credit markets fund ~$300–400bn/yr; memory normalizes ~2Q28; FCF troughs 2026, recovers from 2028.</p>
+  <div class="note"><b>Confirmers:</b> spreads positive ex-Meta; MSFT debut issuance well-absorbed; DRAM sufficiency improving. <b>Breakers:</b> 2nd company negative spread 2 qtrs; any guide cut; memory −15% QoQ.</div></div>
+  <div class="card"><h3>BULL &middot; 25% &mdash; &ldquo;Agentic step-change persists&rdquo;</h3>
+  <p style="color:var(--ink2);font-size:13px;margin-top:6px">Token demand (logarithmic) outruns compute additions (linear) 1–2 more years; 2027 capex beats +21% consensus (JPM top-4 $860bn = +50%); CPU + ASIC waves broaden vendors; memory approaches $1.76tn.</p>
+  <div class="note"><b>Confirmers:</b> 2Q26 guides raised again; CPU TAM revisions continue; lab ARR beats; BTM power debottlenecks faster.</div></div>
+  <div class="card" style="grid-column:1/-1"><h3>BEAR &middot; 20% &mdash; &ldquo;Affordability wall / financing snap&rdquo;</h3>
+  <p style="color:var(--ink2);font-size:13px;margin-top:6px">Component inflation + token costs stall enterprise adoption (JPM&rsquo;s stated fear); or a credit event (lab, neocloud, leveraged builder) reprices AI paper; guides cut 1H27; the 2028 consensus flat-spot (+3%) arrives early and deeper; memory double-orders unwind (fabless inventories already 113 days, +23% vs LT avg).</p>
+  <div class="note"><b>Watch order:</b> the bear case shows first in credit (L6) and memory prices (L4) — not in hyperscaler P&amp;Ls. <b>Next 90 days:</b> 2Q26 big-4 earnings (Jul-26) &middot; TSMC 2Q26 print &amp; 3Q guide (GM floor ~60%) &middot; MSFT debut IG issuance &middot; memory LTA outcomes (50–70% of DDR5 volumes to fixed terms).</div></div>
+</div>`;
+</script>
+</body>
+</html>
