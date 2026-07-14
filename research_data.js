@@ -2,16 +2,164 @@
    All monetary values are US$bn unless a key says otherwise (_bn suffix = $bn).
    Refresh path: hand-edit this file at earnings season. csp_data.js is machine-regenerated
    from FactSet (`csp annual data.xlsx`) and must never hold research numbers.
-   NSR exhibit figures are used verbatim as printed — component sums and growth rates
-   may differ from recomputation by rounding; do not "fix" them. */
+   Exhibit figures (MS and NSR alike) are used verbatim as printed — component sums and
+   growth rates may differ from recomputation by rounding; do not "fix" them.
+   Perimeter caveat baked into keys: MS Exh.1 = TOTAL-COMPANY capex (5 cos incl. SpaceX);
+   NSR Exh.1/2/5 = top-4 DC capex. Never mix without labeling. */
 
 const RSRCH = {
 
   meta: {
-    asOf: '9 Jul 2026',
-    centralNote: 'NSR "How to interpret hyperscalers raising equity?" (12 Jun 2026)',
+    asOf: '13 Jul 2026',
+    centralNote: 'MS "$1.4trln of Capex, 4X in Compute Capacity, and AI Revenue Streams to Watch into \'28" (12 Jul 2026, Nowak)',
+    supportingNotes: [
+      'MS Alphabet "Diving into \'28 Compute Capacity, TPU Sales and Revenue to Come" (29 Jun 2026, PT $375→$415)',
+      'NSR "How to interpret hyperscalers raising equity?" (12 Jun 2026) — prior central note; its bottom-up call is now validated and exceeded'
+    ],
     units: 'US$bn unless noted',
-    consensusBasis: 'Visible Alpha (NSR exhibits) for aggregate tables; FactSet (csp_data.js) for per-company series'
+    consensusBasis: 'Visible Alpha (NSR exhibits) for aggregate tables; FactSet (csp_data.js) for per-company series — FactSet xlsx deliberately NOT refreshed: it is the stale-consensus foil the MS raise is measured against'
+  },
+
+  /* ============ MS 12-Jul-2026 + 29-Jun-2026 — the new central notes ============ */
+
+  /* MS Exh.1 — total-company capex, $bn, calendar years. SpaceX first inclusion. */
+  msCapex: {
+    src: 'MS 12-Jul-26 Exh.1',
+    perimeter: 'Total-company capex (not DC-only), calendar years; MSFT calendarized',
+    years: [2025, 2026, 2027, 2028],
+    cos: {
+      GOOGL: [91, 190, 350, 375],
+      AMZN:  [132, 218, 308, 318],
+      MSFT:  [118, 190, 276, 344],
+      META:  [72, 145, 225, 250],
+      SPCX:  [13, 36, 70, 109]
+    },
+    total5_bn: [426, 779, 1230, 1396],          /* printed; top-4 sums derived in-browser */
+    total5GrowthPct: [null, 83, 58, 13],        /* printed y/y */
+    raisedTotalsPct: { y27: 9, y28: 10 },       /* "raising \'27/\'28 total hyperscaler capex by +9%/+10%" */
+    notes: {
+      MSFT: 'Calendarized to CY (fiscal year ends Jun); no standalone revision table in the note',
+      AMZN: 'Exh.1 total capex incl. finance leases; MS model cash capex is $305.0/$314.8bn in \'27/\'28',
+      SPCX: 'First inclusion — terrestrial compute; shown as add-on to the comparable top-4 perimeter'
+    }
+  },
+
+  /* Printed prior→new revisions. META/AMZN from 12-Jul Exh.11/13; GOOGL from the 29-Jun note. */
+  msRevisions: {
+    src: 'MS 12-Jul-26 Exh.11/13; MS 29-Jun-26 Exh.13/16',
+    META:  { years: [2026, 2027, 2028], prior: [144.981, 174.549, 205.549], now: [144.988, 225.488, 250.488],
+             pctPrinted: [0, 29, 22], note: 'Higher depreciation cuts \'27/\'28 EPS −3%/−7%; funded with $40bn of new debt' },
+    AMZN:  { basis: 'cash capex (Exh.1 "total capex" 308/318 adds finance leases)', years: [2026, 2027, 2028],
+             prior: [208.319, 264.040, 244.387], now: [214.831, 304.957, 314.831],
+             pctPrinted: [3, 15, 29], note: 'AWS revenue raised +3%/+7% \'27/\'28; EPS raised +2%/+3%' },
+    GOOGL: { src: 'MS 29-Jun-26', years: [2025, 2026, 2027, 2028], cashCapex: [91.447, 189.596, 349.846, 374.846],
+             prior27Approx: 300, pctPrinted27: '+17–19% (Exh.13: +18.9%)',
+             note: 'Raised two weeks before the 12-Jul industry note — already inside its "prior"; do not double-count' },
+    MSFT:  { note: 'No standalone revision table published — Exh.1 totals only' }
+  },
+
+  /* MS Exh.2 — available compute capacity, GW (MSFT fiscal years). The "4X" claim. */
+  msGw: {
+    src: 'MS 12-Jul-26 Exh.2/3',
+    years: [2025, 2026, 2027, 2028],
+    total_gw: [30.5, 51.5, 80.4, 116.6],        /* ~4x; ~85GW incremental by YE28 */
+    cos: {
+      AMZN:  [13.8, 19.8, 27.8, 35.8],
+      GOOGL: [5.0, 11.1, 20.2, 31.6],
+      MSFT:  [7.5, 10.3, 14.5, 20.3],
+      META:  [3.5, 8.4, 13.8, 21.2],
+      SPCX:  [0.7, 2.0, 4.2, 7.8]
+    },
+    incrementalByYE28_gw: 85,
+    note: 'GOOGL adds the most capacity (9/11 GW in \'27/\'28); AWS holds the most available compute in \'28 (35 vs GOOGL 31 GW); META reaches 14/21 GW by \'27/\'28 from ~3.5 GW at YE25 (55%/90% of \'26/\'27 additions first-party)'
+  },
+
+  /* MS Exh.10 — all-in cost per GW, $bn: prior (2Q:26) → new (3Q:26). The revision-driver math. */
+  msCostPerGw: {
+    src: 'MS 12-Jul-26 Exh.10',
+    headline: 'GPU cost-per-GW up ~20% in one quarter on memory + powered-shell inflation',
+    rows: [
+      /* [architecture, prior $bn/GW, new $bn/GW, printed Δ%] */
+      ['Rubin Ultra',       43, 50, 16],
+      ['Vera Rubin',        41, 49, 19],
+      ['GB300',             33, 39, 20],
+      ['GB200',             29, 35, 21],
+      ['TPUv7 (ASIC)',      27, 27,  1],
+      ['Trainium3 (ASIC)',  15, 20, 36]
+    ],
+    shellPerMW: {
+      low:   '$11–13mn/MW (GB200, TPU, Trainium)',
+      high:  '$16–19mn/MW (GB300, Vera Rubin, Rubin Ultra)',
+      prior: '~$10mn/MW and lower'
+    },
+    drivers: [
+      'Memory/HBM: memory moves from HSD% to ~25% of Vera Rubin rack cost (and LSD%→HSD% of Blackwell GB200/GB300 racks) on updated BOMs',
+      'Powered shell: outside-the-rack (building, electrical/mechanical) costs re-marked to $11–19mn/MW from ~$10mn prior',
+      'Time: ground-to-open timelines stretched to as much as 3 years',
+      'Urgency: builds pulled forward ahead of social/political backlash into the \'28 election — pulling inflation forward with them'
+    ],
+    method: 'IT hardware (racks/chips/memory/CPU/networking) + outside-rack costs → cost per GW across 10 chip types → applied to GPU/ASIC supply allocations by hyperscaler'
+  },
+
+  /* MS FCF & balance-sheet revisions ($bn). MS 3-co \'27 sum ≈ −$107bn — vs NSR top-4 −$106bn. */
+  msFcf: {
+    src: 'MS 12-Jul-26 Exh.11/13/18/21; MS 29-Jun-26 Exh.13',
+    years: [2027, 2028],
+    META:  { prior: [15.7, 30.8],  now: [-29.8, -2.7],
+             ltDebtYears: [2026, 2027, 2028], ltDebtPath_bn: [83.7, 103.7, 123.7], newIssues_bn: [25, 20, 20] },
+    AMZN:  { prior: [-12.5, 58.6], now: [-43.9, 2.9],
+             ltDebt25_bn: 65.6, ltDebt26_bn: 154.1, ltDebt2728_bn: 254.1, newDebt27_bn: 100 },
+    GOOGL: { years: [2026, 2027, 2028], now: [20.7, -33.4, 23.2], note: 'From the 29-Jun note; prior not re-printed' },
+    MSFT:  { note: 'FCF revision not published' }
+  },
+
+  /* MS 29-Jun-26 GOOGL deep dive — the TPU math behind the $350bn/'27 raise. */
+  msGooglTpu: {
+    src: 'MS 29-Jun-26 Exh.1/2/5/9/10',
+    avgoShip28_gw: 14, avgoTpu28_gw: 9, googlKeepPct: 60, merchant28_gw: 4,
+    tpuRev_bn: { y27: 62.5, y28: 79.3 },        /* printed $62,472 / $79,269 mn */
+    revPerGw_bn: 20, grossMarginPct: 20,
+    rackAsp_mn: { v8: 1.4, v9: 1.6 },
+    mediatekAdds_gw: { y27: 1, y28: 1.5 },
+    adds28: { total_gw: 9, tpu_gw: 7, nvda_gw: 2 },
+    cloud28_bn: { total: 308, core: 229, tpu: 79, ebit: 132 },   /* Cloud EBIT ≈45% of company EBIT in '28 */
+    coreMonetizationPerWatt: '$15/$18 per watt in \'27/\'28 (core Cloud ex-TPU)',
+    eps: { years: [2026, 2027, 2028], vals: [14.80, 16.30, 19.12] },
+    depreciation_bn: { y25: 21.1, y28: 117.6, cagrPct: 77 },
+    leases: '~$75bn of uncommitted DC leases 2026–31; powered shell (~30% of GW-scale cost) can be leased — Blackstone JV'
+  },
+
+  /* MS 12-Jul-26 — the AI revenue streams that justify the spend. */
+  msAiRevenue: {
+    src: 'MS 12-Jul-26 Exh.5–9',
+    META: {
+      callOptions: '5 under-appreciated call options worth ~+$10 of \'28 EPS in aggregate (~30% upside vs base $33.41) — "many paths to $38–40 of \'28 EPS"',
+      musePricing: 'Muse Spark 1.1 API: $1.25 input / $4.25 output per 1M tokens — 30–85% below frontier peers',
+      per100MW: { rev_bn: 8, eps: 2 },
+      bridge: { racks: 741, gpus: 53333, tokens_tn: 5424, rev_mn: 8588, gmPct: 75,
+                note: '100 MW of GB300 → 741 racks → 53,333 GPUs → 5,424tn tokens/yr → $8.6bn API revenue at 75% GM → +$1.91 of EPS (Exh.7)' }
+    },
+    AMZN: {
+      awsGrowthPct: { y26: 35, y27: 40 },
+      backlog: 'AWS backlog +$110bn Q/Q in 2Q26 to ~$475bn',
+      perWatt: 'Growth guide implies only $7–9 of incremental revenue per incremental watt — the most conservative in the group (Exh.9)'
+    },
+    GOOGL: { cloudGrowth: 'Google Cloud +77%/+78% in 2Q:26/\'26; key tactical risk: GOOGL is compute-constrained' },
+    exh9: 'Incremental revenue per incremental watt: AWS lowest (~$7 in 2026, rising); Google Cloud ex-TPU, META and Azure higher'
+  },
+
+  /* MS price targets (12-Jul-26 Exh.4 + risk-reward pages). */
+  msValuation: {
+    src: 'MS 12-Jul-26 Exh.4/12/14 + risk-reward pages',
+    pts: { AMZN: 330, GOOGL: 415, META: 775, MSFT: 650, SPCX: 300 },
+    topPick: 'META',
+    detail: [
+      ['META',  '$775 (+16%) — top pick', '20x \'28 EPS $33; call options imply paths to $38–40; bull $1,000 / bear $450'],
+      ['AMZN',  '$330 (+34%)',            '16x \'28 EPS $15; 25% \'26–28 EPS CAGR, 0.6x PEG; bull $400 / bear $210'],
+      ['GOOGL', '$415 (+16%)',            '19x \'28 EPS $19; raised from $375 on 29-Jun; bull $480 / bear $250'],
+      ['MSFT',  '$650 (OW)',              '30x CY27e EPS $21.76; bull $860 / bear $310'],
+      ['SPCX',  '$300 (OW)',              'SOTP: Enterprise AI $152 + Connectivity $128 + X&Grok $12 + Space $8; bull $600 / bear $75']
+    ]
   },
 
   /* NSR Exhibit 2 — consensus (Visible Alpha), top-4 hyperscalers */
@@ -185,15 +333,15 @@ const RSRCH = {
     ['Thermal', 'Liquid-cooling chain', '~200kW racks make liquid cooling mandatory', 'Every bottom-up GW carries a thermal bill consensus capex ignores']
   ],
 
-  /* Hyperscaler financing moves (NSR 12-Jun-26) */
+  /* Hyperscaler financing moves (NSR 12-Jun-26, updated for MS 12-Jul-26 models) */
   financing: [
-    ['Alphabet', '$85bn equity & equity-linked raise', 'Closed', 'critical'],
-    ['Amazon', '$17.5bn delayed-draw term loan + filing for up to C$14bn Canadian debt', 'Active', 'serious'],
-    ['Meta', '$30bn bonds (Oct-25); equity raise reportedly under evaluation', 'Evaluating', 'serious'],
-    ['Oracle', '$45–50bn financing plan for 2026, roughly half equity-linked', 'Announced', 'serious'],
-    ['Microsoft', 'Nothing announced — possibility openly discussed', 'Watch', 'warn']
+    ['Alphabet', '$85bn equity & equity-linked raise closed; ~$75bn uncommitted DC leases \'26–31 + Blackstone powered-shell JV (MS)', 'Closed', 'critical'],
+    ['Amazon', '$17.5bn term loan + C$14bn filing; MS models +$100bn of new debt in \'27 — LT debt $66bn (\'25) → $254bn (\'27–28)', 'Modeled', 'critical'],
+    ['Meta', '$30bn bonds (Oct-25); MS lays in $40bn of NEW debt to fund $225/$250bn \'27/\'28 capex — LT debt → $124bn by \'28', 'Modeled', 'critical'],
+    ['Oracle', '$45–50bn financing plan for 2026, roughly half equity-linked (not MS-covered)', 'Announced', 'serious'],
+    ['Microsoft', 'Nothing announced — possibility openly discussed; MS models $344bn CY28 capex without a published funding plan', 'Watch', 'warn']
   ],
-  fcfPlaybook: 'NSR theory: hyperscaler CFOs are raising equity today because they know they will have to guide for negative FCF soon — raise against your equity before telling Wall Street. The 20-year TSMC playbook applies: rotate to suppliers while capex grows and FCF erodes; rotate back to the spenders when the FCF trough forms in expectations.',
+  fcfPlaybook: 'NSR theory: hyperscaler CFOs are raising equity today because they know they will have to guide for negative FCF soon — raise against your equity before telling Wall Street. The 20-year TSMC playbook applies: rotate to suppliers while capex grows and FCF erodes; rotate back to the spenders when the FCF trough forms in expectations. Update 13-Jul-26: the playbook is confirmed — the raises preceded the sell-side going negative, and MS now publishes negative 2027 FCF for META, AMZN and GOOGL.',
 
   /* NSR Exh.1 AI vs non-AI mix (replaces old inline AI_MIX) */
   aiMix: { years: ['2024', '2025', '2026E'], ai_bn: [148, 288, 575], nonai_bn: [80, 92, 100] },
@@ -216,25 +364,64 @@ const RSRCH = {
 
   /* Signals: [id, signal, trigger/threshold, current reading, status] */
   signalsL: [
-    ['L1', 'Capex guidance revisions', 'First cut/deferral by any big-4', 'All raised at 1Q26; sell-side 2026/27 revised +9/+19% in-quarter — still chasing', 'good'],
-    ['L2', 'Supply-vs-demand language (0–2)', '“Capacity ahead of demand”', '2.0 — all four supply-constrained through 2026; NVDA "gated by supply, not demand"', 'good'],
+    ['L1', 'Capex guidance revisions', 'First cut/deferral by any big-4', 'All raised at 1Q26; MS raised \'27/\'28 totals another +9%/+10% on 12-Jul — the sell-side is still chasing', 'good'],
+    ['L2', 'Supply-vs-demand language (0–2)', '“Capacity ahead of demand”', '2.0 — all four supply-constrained through 2026; NVDA "gated by supply, not demand"; MS: "ecosystem remains compute-constrained and urgency to spend remains high"', 'good'],
     ['L3', 'Vendor order books & commitments', 'Order-book flattening or cancellations', 'NVDA >$1tn orders; AVGO commitments $54bn→$128bn in one quarter', 'good'],
-    ['L4', 'Memory contract price momentum', 'Falling >10% QoQ', '+67% QoQ 2Q26; HBM4E +90% premium coming 2H27', 'warn'],
+    ['L4', 'Memory contract price momentum', 'Falling >10% QoQ', '+67% QoQ 2Q26; HBM4E +90% premium coming 2H27; MS marks memory to ~25% of Vera Rubin rack cost', 'warn'],
     ['L5', 'TSMC XPU order book / CoWoS', 'Trim to AI outlook', 'XPU revs +76% 2027E, +27%/+19% beyond; CoWoS 93k→280k wpm', 'good'],
-    ['L6', 'Credit access: IG spreads, project LTC', 'Spread widening; failed deals', 'Wide open; >$300bn YTD issuance; LTC 85–95%', 'warn'],
-    ['L7', 'Equity-raise pipeline', 'MSFT is the last domino', 'GOOGL $85bn closed; META evaluating; ORCL $45–50bn plan; MSFT "openly discussed"', 'serious'],
-    ['L8', 'Sell-side 2027 capex revisions', 'Direction of travel vs the +24%/+17.5% taper', 'Consensus has underestimated hyperscaler capex growth every year since 2024', 'warn']
+    ['L6', 'Credit access: IG spreads, project LTC', 'Spread widening; failed deals', 'Wide open; >$300bn YTD issuance; LTC 85–95%; MS models META +$40bn and AMZN +$100bn (\'27) of new debt clearing', 'warn'],
+    ['L7', 'Equity-raise pipeline', 'MSFT is the last domino', 'GOOGL $85bn closed; META $40bn debt now in MS model; ORCL $45–50bn plan; MSFT "openly discussed"', 'serious'],
+    ['L8', 'Sell-side 2027 capex revisions', 'Direction of travel vs the +24%/+17.5% taper', 'CONFIRMED: MS raised \'27/\'28 +9%/+10% to $1.23tn/$1.40tn — landing ABOVE NSR\'s bottom-up. The taper is gone from the MS model', 'good']
   ],
   signalsC: [
-    ['C1', 'Hyperscaler FCF guides', 'First explicit negative-FCF guide', 'Aggregate heading to <$65bn (~3% of revenue) in 2026; NSR sees −$106bn in 2027', 'serious'],
+    ['C1', 'Hyperscaler FCF guides', 'First explicit negative-FCF guide', 'Trigger effectively met on the sell side: MS models negative \'27 FCF at META (−$29.8bn), AMZN (−$43.9bn) and GOOGL (−$33.4bn) — combined −$107bn ≈ NSR\'s −$106bn call', 'critical'],
     ['C2', 'Capex / OCF', '≥0.80 stress; ≥1.0 deficit', 'Big-4 0.94x 2026E — in stress zone', 'serious'],
     ['C3', 'FCF margin (big-4)', '<10% strained; <0 critical', '~3% 2026E; META & AMZN negative on FactSet', 'serious'],
     ['C4', 'Cloud revenue growth', 'Decelerating while capex >40%', '+41% YoY and accelerating — capex is turning into revenue', 'good'],
     ['C5', 'XPU vendor prints vs guides', 'Miss vs AI guides', 'NVDA/AVGO/AMD all beat-and-raised through 1H26', 'good']
   ],
   signalsG: [
-    ['G1', 'D&A/revenue vs projection', 'Actual above model', 'Agg 8.2% FY25 → ~13% FY28E — the committed wave is arriving on schedule', 'warn'],
-    ['G2', 'Net leverage & off-BS obligations', 'Sustained net debt at any big-4', 'All near net cash; ORCL 2.7x net; off-BS growing', 'warn'],
+    ['G1', 'D&A/revenue vs projection', 'Actual above model', 'Agg 8.2% FY25 → ~13% FY28E; MS models GOOGL depreciation $21bn→$118bn \'25→\'28 (77% CAGR) and META D&A cutting \'27/\'28 EPS −3%/−7%', 'warn'],
+    ['G2', 'Net leverage & off-BS obligations', 'Sustained net debt at any big-4', 'MS now MODELS sustained debt builds: AMZN LT debt →$254bn, META →$124bn; ORCL 2.7x net; off-BS growing', 'serious'],
     ['G3', 'Depreciation-life changes / impairments', 'Shortened GPU lives, write-downs', 'None disclosed', 'good']
-  ]
+  ],
+
+  /* Scenario cards (tab 7). Probabilities reweighted 13-Jul-26 after the MS raise. */
+  scenarios: [
+    { name: 'BASE', prob: 60, title: 'Higher for longer — now the sell-side base case',
+      text: 'The MS path: $1.23tn (\'27, +58%) and $1.40tn (\'28, +13%) of 5-company capex on the way to ~120GW of compute by \'28. FCF prints negative at META, AMZN and GOOGL in \'27 and the market funds it (META +$40bn debt, AMZN +$100bn in \'27) because revenue delivery stays visible: AWS backlog ~$475bn, Google Cloud tripling to $308bn by \'28, TPU merchant sales ~$80bn. From here the scoreboard is revenue-per-watt, not capex.',
+      note: '<b>Confirmers:</b> company guides step toward MS numbers at 2Q26 earnings; AWS backlog keeps compounding; TPU merchant sales materialize; debt issuance absorbed without spread widening. <b>Playbook:</b> suppliers still lead (memory tightest); rotate to hyperscalers as negative-FCF guides land and the trough forms in expectations.' },
+    { name: 'BULL', prob: 25, title: '$3–4tn by 2030 — even $1.4tn proves low',
+      text: 'NSR\'s long thesis with MS now on the escalator: cost-per-GW inflated ~20% in a single quarter and the ecosystem is still compute-constrained, so dollars-per-GW and GW both keep rising. SpaceX ($13bn→$109bn) shows demand forming outside the classic four; neoclouds and agentic CPUs stack on top; every sell-side raise since 2024 has been too small.',
+      note: '<b>Confirmers:</b> another round of +10% sell-side raises; memory sold out into 2028; MSFT capitulates with a large raise (the last domino); TPU merchant sales beat $80bn.' },
+    { name: 'BEAR', prob: 15, title: 'The capitulation top — MS raised into the peak',
+      text: 'MS raising +9%/+10% two weeks after its own +17% Alphabet raise is the sell-side chasing, not leading. Circular financing (vendor SPVs, lab commitments), double-ordering and memory-cost inflation masquerade as demand; a credit event reprices AI paper; the first capex-guide cut lands 1H27 against freshly-raised bars — and the derating is violent precisely because no major model still contains a taper.',
+      note: '<b>Watch order:</b> the bear case shows first in memory prices (L4) and credit spreads (L6), then vendor bookings (L3) — not in hyperscaler P&Ls. <b>Next 90 days:</b> 2Q26 big-4 earnings (Jul-26) · NVDA 2FQ27 print vs $91bn guide · TSMC 2Q26 & 3Q guide · MSFT financing decision · memory LTA outcomes.' }
+  ],
+
+  /* JPM $5.5tn funding stack, 2026–2030 (moved from index.html — renders-only rule). */
+  jpmStack: {
+    src: 'JPM AI Capex 2.0 (16-Jun-26)',
+    total_tn: 5.5,
+    parts: [
+      ['Organic cash flow', 1.0], ['HG bonds', 2.1], ['Leveraged finance', 0.4],
+      ['Securitized', 0.3], ['Equity', 0.4], ['Alternative capital (TBD)', 1.4]
+    ],
+    note: '~$4.1tn debt-financed. The <b>$1.4tn &ldquo;alternative capital&rdquo;</b> tranche is the system&rsquo;s soft spot &mdash; GPU/ASIC financings (&gt;$3tn over 5 yrs) with unsolved asset-life/duration mismatch. Add &gt;$300bn of AI/DC debt YTD-26 and the Apollo/Blackstone 20GW SPV ($35bn tranche 1) on the vendor side.'
+  },
+
+  /* Shadow capex & funding gaps (moved from index.html — renders-only rule). [company, off-BS/commitments, funding stance] */
+  shadowCapex: {
+    src: 'JPM AI Capex 2.0',
+    rows: [
+      ['META', '$238bn purchase commitments; $183bn leases not commenced; Hyperion SPV', '$25bn bond; $40bn new debt now in MS model; buybacks paused'],
+      ['MSFT', '$63bn finance leases; $197bn DC leases not commenced (thru FY31)', 'Unfunded; debut IG issuance expected C2H26'],
+      ['GOOGL', '~$37bn credit backstops (incl. Anthropic); ~$75bn uncommitted DC leases \'26–31 (MS)', '$51bn notes + $85bn equity — pre-funding FY27–28'],
+      ['AMZN', '>$225bn Trainium revenue commitments', '$67bn bonds + $17.5bn term loan in 6 months; MS models +$100bn debt in \'27'],
+      ['ORCL', '$261bn lease commitments off-BS; net leverage 2.7x', 'The sector&rsquo;s canary; $45–50bn 2026 financing plan, ~half equity-linked (not MS-covered)']
+    ]
+  },
+
+  /* Component-inflation → capex-guide feedback note (moved from index.html). */
+  memGuideRaises: 'Component inflation is itself raising capex guides (META +$10bn, MSFT +~$25bn at 1Q26) — now corroborated top-down by MS Exh.10: cost-per-GW up ~20% in one quarter on memory and powered shells.'
 };
