@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSP Capex: How High Is Higher-for-Longer?</title>
+<title>CSP Capex: The Gap Closed — Now the FCF Question</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="csp_data.js?v=2"></script>
-<script src="research_data.js?v=3"></script>
+<script src="research_data.js?v=4"></script>
 <style>
   :root{
     --page:#0d0d0d; --surface:#1a1a19; --ink:#ffffff; --ink2:#c3c2b7; --muted:#898781;
@@ -76,12 +76,12 @@
 </head>
 <body>
 <header>
-  <h1>CSP Capex: How High Is Higher-for-Longer?</h1>
+  <h1>CSP Capex: The Gap Closed &mdash; Now the FCF Question</h1>
   <div class="sub" id="subline"></div>
 </header>
 <nav id="nav"></nav>
 <main id="main"></main>
-<footer>Central framing: MS &ldquo;$1.4trln of Capex, 4X in Compute Capacity&hellip;&rdquo; (12 Jul 2026) + MS Alphabet deep dive (29 Jun 2026). Prior central note NSR (12 Jun 2026) retained as supporting evidence &mdash; its bottom-up call was validated and exceeded. Consensus foils: FactSet (<code>csp_data.js</code>, deliberately stale) and Visible Alpha (NSR exhibits). Research overlays live in <code>research_data.js</code>. Perimeters differ (MS = total-company capex incl. SpaceX; NSR/VA = top-4 DC capex) and are labeled wherever shown. Not investment advice.</footer>
+<footer>Central framing: NSR &ldquo;Hyperscaler capex: The street is closing the gap with our views&rdquo; (31 Jul 2026), on the 2Q26 earnings cycle. Supporting: Evercore ISI Cloud/Hyperscale Capex Model Q2:26 (30 Jul 2026) &middot; MS &ldquo;The Paths to 25-50% GenAI ROIC&rdquo; (27 Jul 2026) &middot; MS company notes GOOGL 23-Jul, META/MSFT 30-Jul, AMZN 31-Jul &middot; UBS Microsoft 30-Jul &middot; NSR replatforming 31-Jul, memory 24-Jul, TSMC 29-Jul. Prior central notes MS 12-Jul-2026 and NSR 12-Jun-2026 retained as the June-vintage baselines &mdash; both were validated and both have now been exceeded. Consensus foils: FactSet (<code>csp_data.js</code>, deliberately stale) and Visible Alpha (NSR exhibits, 30-Jul vintage). Research overlays live in <code>research_data.js</code>. <b>Three perimeters</b>, always labeled: top-4 DC capex (NSR/VA, June vintage) &middot; 5-co total-company incl. SpaceX (MS 12-Jul) &middot; aggregate and 10-co total-company (NSR 31-Jul; ISI 30-Jul). <b>Capex basis warning:</b> after Microsoft&rsquo;s 15&rarr;25yr useful-life change, headline capex is no longer comparable across companies or vintages &mdash; see the Accounting &amp; Depreciation tab. Not investment advice.</footer>
 
 <script>
 /* ---------- palette & helpers ---------- */
@@ -99,7 +99,7 @@ const fm=(v,d=1)=>v==null?'–':v.toFixed(d);
 const REV=agg('revenue'), CAP=agg('capex'), DA=agg('da'), EBIT=agg('ebit'), OCF=agg('ocf'), FCF=agg('fcf');
 
 document.getElementById('subline').textContent =
-  `${RSRCH.meta.centralNote} · supporting: MS Alphabet 29-Jun, NSR 12-Jun (validated) · FactSet consensus foil · as of ${RSRCH.meta.asOf}`;
+  `${RSRCH.meta.centralNote} · supporting: Evercore ISI 30-Jul, MS ROIC 27-Jul, MS/UBS company notes 23–31 Jul · prior: MS 12-Jul, NSR 12-Jun (both validated, both exceeded) · FactSet consensus foil · as of ${RSRCH.meta.asOf}`;
 
 /* Chart.js global defaults */
 Chart.defaults.color='#898781';
@@ -161,7 +161,7 @@ const yGrid = {grid:{color:'#2c2c2a'}, border:{color:'#383835'}};
 const xNoGrid = {grid:{display:false}, border:{color:'#383835'}};
 
 /* ---------- layout ---------- */
-const TABS = ['The Thesis, Updated','Latest Forecasts','Prior vs New','Revision Drivers','Companies (MS)','Supply-Chain Evidence','Funding & FCF Trough','Signals & Scenarios'];
+const TABS = ['The Thesis, Rewritten','2Q26 Scorecard','Latest Forecasts','Prior vs New','Revision Drivers','Accounting & Depreciation','Companies','Supply-Chain Evidence','Funding & FCF Trough','Signals & Scenarios'];
 const nav = document.getElementById('nav');
 const main = document.getElementById('main');
 function activate(i){
@@ -181,6 +181,24 @@ const T=(i)=>document.getElementById('tab'+i);
 const VA=RSRCH.vaConsensus, ALT=RSRCH.nsrAlt, XPU=RSRCH.xpu;
 const MS=RSRCH.msCapex, MSGW=RSRCH.msGw, MSREV=RSRCH.msRevisions, MSFCF=RSRCH.msFcf,
       MSCG=RSRCH.msCostPerGw, TPU=RSRCH.msGooglTpu, AIREV=RSRCH.msAiRevenue, VAL=RSRCH.msValuation;
+/* post-2Q26 keys */
+const AGGR=RSRCH.nsrAgg, ISI=RSRCH.isiCapex, Q2=RSRCH.q2Actuals, ACC=RSRCH.accounting,
+      REPL=RSRCH.replatforming, ROIC=RSRCH.roic, MEMC=RSRCH.memoryCycle, TSMC=RSRCH.tsmcModel;
+const ai=(y)=>AGGR.years.indexOf(y);                                   /* nsrAgg year index */
+const ii=(y)=>ISI.years.indexOf(y);                                    /* isiCapex year index */
+const ISICOS=['GOOGL','META','MSFT','AMZN','ORCL','CRWV','SPCX','NBIS','IREN','AAPL'];
+/* the headline gaps on the NEW central exhibit */
+const gapNsrCons27=AGGR.nsrJul.capex_bn[ai(2027)]-AGGR.consJul.capex_bn[ai(2027)];   /* +205 */
+const gapNsrCons28=AGGR.nsrJul.capex_bn[ai(2028)]-AGGR.consJul.capex_bn[ai(2028)];   /* +366 */
+/* how far consensus moved in six weeks */
+const consMove27=AGGR.consJul.capex_bn[ai(2027)]-AGGR.consJun.capex_bn[ai(2027)];    /* +222 */
+const consMove28=AGGR.consJul.capex_bn[ai(2028)]-AGGR.consJun.capex_bn[ai(2028)];    /* +289 */
+const consMovePct27=consMove27/AGGR.consJun.capex_bn[ai(2027)]*100;                  /* +26.6% */
+const nsrMove27=AGGR.nsrJul.capex_bn[ai(2027)]-AGGR.nsrJun.capex_bn[ai(2027)];       /* +236 */
+const nsrMove28=AGGR.nsrJul.capex_bn[ai(2028)]-AGGR.nsrJun.capex_bn[ai(2028)];       /* +344 */
+/* capex/OCF and FCF margin, computed from nsrAgg — no hardcoded ratios anywhere */
+const capOcf=(v,y)=>v.capex_bn[ai(y)]/v.ocf_bn[ai(y)];
+const fcfMgn=(v,y)=>v.fcf_bn[ai(y)]/v.revenue_bn[ai(y)]*100;
 const iv=(y)=>VA.years.indexOf(y);
 const mi=(y)=>MS.years.indexOf(y);
 const MS4COS=['GOOGL','AMZN','MSFT','META'];                       /* MS Exh.1 order */
@@ -194,10 +212,14 @@ const coGap=(c,y)=>MS.cos[c][mi(y)]-coCapFs(c,y);
 const gapMsFs27=MS4[mi(2027)]-fsCap(2027),          gapMsFs28=MS4[mi(2028)]-fsCap(2028);
 const gapMsVa27=MS4[mi(2027)]-VA.capex_bn[iv(2027)], gapMsVa28=MS4[mi(2028)]-VA.capex_bn[iv(2028)];
 const gapMsNsr27=MS4[mi(2027)]-ALT.capex_bn[iv(2027)], gapMsNsr28=MS4[mi(2028)]-ALT.capex_bn[iv(2028)];
-/* MS-prior → MS-new revision deltas ($bn) */
+/* MS-prior → MS-new revision deltas ($bn). Post-2Q26 all four companies publish
+   prior/now pairs — but MSFT's are FISCAL-JUNE FY27-29, so it is excluded from any
+   calendar-year sum. MSREV[co].years is [2026,2027,2028] for the three calendar names. */
 const revD=(co,i)=>MSREV[co].now[i]-MSREV[co].prior[i];
-const googlD27=MSREV.GOOGL.cashCapex[2]-MSREV.GOOGL.prior27Approx;      /* ~+49.8 */
-const cum27=revD('META',1)+revD('AMZN',1)+googlD27;                      /* ~+141.7 across the two notes */
+const MSREVCAL=['GOOGL','META','AMZN'];                                  /* calendar-comparable only */
+const cum27=MSREVCAL.reduce((a,c)=>a+revD(c,1),0);                       /* ~+42.1 this cycle */
+const cum28=MSREVCAL.reduce((a,c)=>a+revD(c,2),0);                       /* ~+56.9 */
+const msftAcctCut27=revD('MSFT',0);                                      /* −29.9, FY27, accounting only */
 /* implied $ raise from the printed +9%/+10% on the 5-co totals */
 const impRaise27=MS.total5_bn[mi(2027)]*(1-1/(1+MS.raisedTotalsPct.y27/100));
 const impRaise28=MS.total5_bn[mi(2028)]*(1-1/(1+MS.raisedTotalsPct.y28/100));
@@ -213,37 +235,130 @@ const msOnYrs=(vals)=>YRS.map(y=>{const i=MS.years.indexOf(y); return i<0?null:v
 const msOnVa=(vals)=>VA.years.map(y=>{const i=MS.years.indexOf(y); return i<0?null:vals[i];});
 const signed=(v,d=1)=>(v>=0?'+':'−')+'$'+Math.abs(v).toFixed(d)+'bn';
 
-/* ===== TAB 0: THE THESIS, UPDATED ===== */
+/* ===== TAB 0: THE THESIS, REWRITTEN ===== */
 T(0).innerHTML = `
-<div class="banner"><b>The answer arrived.</b> This dashboard was built on one question: is consensus underestimating 2027&ndash;28 AI datacenter capex? On 12-Jul-26 Morgan Stanley answered it by raising &rsquo;27/&rsquo;28 hyperscaler capex +${MS.raisedTotalsPct.y27}%/+${MS.raisedTotalsPct.y28}% to <b>~$${(MS.total5_bn[mi(2027)]/1000).toFixed(2)}tn / $${(MS.total5_bn[mi(2028)]/1000).toFixed(2)}tn</b> (5 companies, now incl. SpaceX) on a path to ${MSGW.total_gw[3]}GW of compute &mdash; landing <b>above</b> the NSR bottom-up view ($${ALT.capex_bn[iv(2027)]}/$${ALT.capex_bn[iv(2028)]}bn top-4) this dashboard treated as the aggressive case. The question now shifts: <b>how high</b> is higher-for-longer, <b>who funds it</b>, and <b>where does the revenue come from</b>? Bear case: the sell-side just capitulated at the top &mdash; see <a href="#tab7" onclick="activate(7)">Signals &amp; Scenarios</a>.</div>
+<div class="banner"><b>The gap closed. The question changed.</b> This dashboard was built to measure one thing: whether consensus was underestimating 2027&ndash;28 AI datacenter capex. Over the 2Q26 earnings cycle consensus answered by capitulating &mdash; Visible Alpha took &rsquo;27 hyperscaler capex from $${AGGR.consJun.capex_bn[ai(2027)].toLocaleString()}bn to <b>$${AGGR.consJul.capex_bn[ai(2027)].toLocaleString()}bn (+${consMovePct27.toFixed(0)}%)</b> in six weeks and flipped aggregate FCF from <span class="pos">+$${AGGR.consJun.fcf_bn[ai(2027)]}bn</span> to <span class="neg">&minus;$${Math.abs(AGGR.consJul.fcf_bn[ai(2027)])}bn</span>. NSR responded by raising again, to <b>$${AGGR.nsrJul.capex_bn[ai(2027)].toLocaleString()}bn / $${AGGR.nsrJul.capex_bn[ai(2028)].toLocaleString()}bn</b> &mdash; above the MS $1.4tn frame this dashboard used to treat as the aggressive case. With capex direction no longer contested, the live question is the one NSR ends on: <b>does this deepen the FCF burn, or is the street underestimating OCF?</b> See <a href="#tab9" onclick="activate(9)">Signals &amp; Scenarios</a>.</div>
 <div class="grid kpis">
-  <div class="tile"><div class="lab">2028 capex (MS, 5-co)</div><div class="val">$${MS.total5_bn[mi(2028)].toLocaleString()}bn</div><div class="cx">${MS.total5_bn.join(' → ')} ($bn, 2025&rarr;28) &mdash; +${MS.total5GrowthPct[1]}% / +${MS.total5GrowthPct[2]}% / +${MS.total5GrowthPct[3]}%</div><span class="chip serious">Total-company capex incl. SPCX</span></div>
-  <div class="tile"><div class="lab">2027 MS vs stale consensus</div><div class="val">+$${gapMsFs27.toFixed(0)}bn</div><div class="cx">Top-4 $${MS4[mi(2027)].toLocaleString()}bn vs FactSet $${fsCap(2027).toFixed(0)}bn (+${(gapMsFs27/fsCap(2027)*100).toFixed(0)}%); vs VA $${VA.capex_bn[iv(2027)]}bn &rarr; +$${gapMsVa27.toFixed(0)}bn</div><span class="chip critical">The gap, marked to market</span></div>
-  <div class="tile"><div class="lab">Compute capacity by 2028</div><div class="val">${gwMult.toFixed(1)}x</div><div class="cx">${MSGW.total_gw.join(' → ')} GW &mdash; ~${MSGW.incrementalByYE28_gw}GW of incremental capacity by YE28</div><span class="chip neutral">MS Exh.2</span></div>
-  <div class="tile"><div class="lab">MS 2027 FCF (META+AMZN+GOOGL)</div><div class="val">&minus;$${Math.abs(ms3Fcf27).toFixed(0)}bn</div><div class="cx">vs NSR&rsquo;s &minus;$${Math.abs(ALT.fcf_bn[iv(2027)])}bn call &mdash; and vs FactSet still at +$${fsFcf(2027).toFixed(0)}bn</div><span class="chip critical">Negative FCF is now sell-side</span></div>
-  <div class="tile"><div class="lab">New debt in MS models</div><div class="val">$${(MSFCF.META.newIssues_bn.reduce((a,b)=>a+b,0)+MSFCF.AMZN.newDebt27_bn)}bn+</div><div class="cx">META +$${MSFCF.META.newIssues_bn.reduce((a,b)=>a+b,0)}bn (&rsquo;26&ndash;28, LT debt &rarr;$${MSFCF.META.ltDebtPath_bn[2]}bn) &middot; AMZN +$${MSFCF.AMZN.newDebt27_bn}bn in &rsquo;27 (&rarr;$${MSFCF.AMZN.ltDebt2728_bn}bn)</div><span class="chip serious">Debt-funded buildout</span></div>
-  <div class="tile"><div class="lab">Cost per GW</div><div class="val">+20% QoQ</div><div class="cx">GB200 $${MSCG.rows[3][1]}&rarr;$${MSCG.rows[3][2]}bn/GW &middot; memory &rarr;~25% of Vera Rubin rack cost &middot; shells re-marked</div><span class="chip warn">Inflation raises the bill</span></div>
+  <div class="tile"><div class="lab">2027 capex &mdash; NSR vs consensus</div><div class="val">$${(AGGR.nsrJul.capex_bn[ai(2027)]/1000).toFixed(2)}tn</div><div class="cx">NSR ${AGGR.nsrJul.capex_bn.slice(1).map(v=>v.toLocaleString()).join(' → ')} vs consensus ${AGGR.consJul.capex_bn.slice(1).map(v=>v.toLocaleString()).join(' → ')} ($bn, &rsquo;26&rarr;&rsquo;28E). Remaining gap +$${gapNsrCons27.toFixed(0)}bn (&rsquo;27) / +$${gapNsrCons28.toFixed(0)}bn (&rsquo;28)</div><span class="chip serious">Aggregate, total-company</span></div>
+  <div class="tile"><div class="lab">How far consensus moved</div><div class="val">+$${consMove27.toFixed(0)}bn</div><div class="cx">&rsquo;27 $${AGGR.consJun.capex_bn[ai(2027)]}bn &rarr; $${AGGR.consJul.capex_bn[ai(2027)].toLocaleString()}bn (+${consMovePct27.toFixed(0)}%) and &rsquo;28 +$${consMove28.toFixed(0)}bn &mdash; in six weeks, on one earnings cycle</div><span class="chip critical">The capitulation</span></div>
+  <div class="tile"><div class="lab">Consensus 2027 FCF</div><div class="val">&minus;$${Math.abs(AGGR.consJul.fcf_bn[ai(2027)])}bn</div><div class="cx">From +$${AGGR.consJun.fcf_bn[ai(2027)]}bn on 12-Jun. Negative in all three forecast years now (&minus;$${Math.abs(AGGR.consJul.fcf_bn[ai(2026)])} / &minus;$${Math.abs(AGGR.consJul.fcf_bn[ai(2027)])} / &minus;$${Math.abs(AGGR.consJul.fcf_bn[ai(2028)])}bn)</div><span class="chip critical">The trough is now consensus</span></div>
+  <div class="tile"><div class="lab">Capex / operating cash flow</div><div class="val">${capOcf(AGGR.consJul,2027).toFixed(2)}x</div><div class="cx">Consensus &rsquo;27 &mdash; through the 1.0x cash-deficit line. On NSR&rsquo;s numbers ${capOcf(AGGR.nsrJul,2027).toFixed(2)}x. Capex now exceeds every dollar of OCF the group generates</div><span class="chip critical">Deficit, not stress</span></div>
+  <div class="tile"><div class="lab">Aggregate backlog / RPO</div><div class="val">~$${ISI.backlogAgg_tn}tn</div><div class="cx">+${ISI.backlogQoQPct}% QoQ, ~${ISI.backlogYoYx}x YoY across the reporting hyperscalers &mdash; the single best forward read on whether OCF keeps pace with capex</div><span class="chip good">The OCF case</span></div>
+  <div class="tile"><div class="lab">Cloud growth, all three accelerating</div><div class="val">43 / 37 / 82%</div><div class="cx">Azure +43% cc (guide was 39&ndash;40%, next quarter 45%) &middot; AWS +36.8% from +28.4% &middot; Google Cloud +82%. Every one supply-constrained</div><span class="chip good">Revenue is arriving</span></div>
 </div>
 <div class="statebar">
-  <div class="tile"><div class="lab">Stale consensus said</div><div class="val" style="font-size:18px;color:var(--cons)">Taper</div><div class="cx">FactSet +${fsG(2027).toFixed(0)}% (2027) &rarr; +${fsG(2028).toFixed(0)}% (2028); FCF V-shaped recovery &mdash; kept in <code>csp_data.js</code> as the foil</div></div>
-  <div class="tile"><div class="lab">MS now says</div><div class="val" style="font-size:18px;color:var(--ms)">$1.4tn &amp; ${gwMult.toFixed(0)}x compute</div><div class="cx">+${MS.total5GrowthPct[2]}% in 2027, still +${MS.total5GrowthPct[3]}% in 2028; negative FCF at META/AMZN/GOOGL in &rsquo;27</div></div>
-  <div class="tile"><div class="lab">NSR bottom-up said</div><div class="val" style="font-size:18px;color:var(--nsr)">Validated &amp; exceeded</div><div class="cx">Its &ldquo;aggressive&rdquo; $${ALT.capex_bn[iv(2027)]}bn (&rsquo;27) now sits <i>below</i> the MS top-4 number</div></div>
+  <div class="tile"><div class="lab">June consensus said</div><div class="val" style="font-size:18px;color:var(--cons)">Taper &amp; recover</div><div class="cx">$${AGGR.consJun.capex_bn[ai(2027)]}bn (&rsquo;27) growing +${AGGR.consJun.capexGrowthPct[ai(2027)]}%, FCF staying positive at +$${AGGR.consJun.fcf_bn[ai(2027)]}bn &mdash; the view this dashboard was built to challenge</div></div>
+  <div class="tile"><div class="lab">Consensus now says</div><div class="val" style="font-size:18px;color:var(--ms)">$${(AGGR.consJul.capex_bn[ai(2027)]/1000).toFixed(2)}tn &amp; negative FCF</div><div class="cx">+${AGGR.consJul.capexGrowthPct[ai(2027)]}% in &rsquo;27 and still +${AGGR.consJul.capexGrowthPct[ai(2028)]}% in &rsquo;28; FCF negative across &rsquo;26&ndash;&rsquo;28. The challenge succeeded</div></div>
+  <div class="tile"><div class="lab">NSR now says</div><div class="val" style="font-size:18px;color:var(--nsr)">Still not enough</div><div class="cx">$${AGGR.nsrJul.capex_bn[ai(2027)].toLocaleString()}/$${AGGR.nsrJul.capex_bn[ai(2028)].toLocaleString()}bn with FCF at &minus;$${Math.abs(AGGR.nsrJul.fcf_bn[ai(2027)])}/&minus;$${Math.abs(AGGR.nsrJul.fcf_bn[ai(2028)])}bn &mdash; &ldquo;broker models still assume capex growth decelerates to 14% in 2028&rdquo;</div></div>
 </div>
 <div class="narr">
-  <details open><summary>1 &middot; The capitulation timeline &mdash; four weeks from heresy to house view</summary><p><b>12-Jun:</b> NSR argues consensus is 20&ndash;35% too low on 2027&ndash;28 capex and that FCF goes negative &mdash; a contrarian bottom-up call built on vendor order books. <b>29-Jun:</b> MS raises GOOGL &rsquo;27 capex ${MSREV.GOOGL.pctPrinted27.split(' ')[0]} to $${MS.cos.GOOGL[mi(2027)]}bn on TPU math (PT $375&rarr;$${VAL.pts.GOOGL}). <b>12-Jul:</b> MS raises the whole group: &rsquo;27/&rsquo;28 totals +${MS.raisedTotalsPct.y27}%/+${MS.raisedTotalsPct.y28}% to $${MS.total5_bn[mi(2027)].toLocaleString()}bn/$${MS.total5_bn[mi(2028)].toLocaleString()}bn, adds SpaceX as a fifth tracked spender, and publishes negative &rsquo;27 FCF for three of the four majors. Sell-side consensus has underestimated hyperscaler capex growth every year since 2024 &mdash; and is now revising toward the supply chain, not away from it. <span class="src">[MS 12-Jul; MS 29-Jun; NSR 12-Jun]</span></p></details>
-  <details><summary>2 &middot; What actually changed in the models</summary><p>Two multipliers moved at once. <b>More GW:</b> available compute goes ${MSGW.total_gw[0]} &rarr; ${MSGW.total_gw[3]}GW by &rsquo;28 (~${gwMult.toFixed(0)}x), with GOOGL adding the most capacity and AWS holding the most. <b>More dollars per GW:</b> cost-per-GW jumped ~20% in a single quarter (GB200 $${MSCG.rows[3][1]}&rarr;$${MSCG.rows[3][2]}bn, Trainium3 +${MSCG.rows[5][3]}%) as memory rises toward ~25% of Vera Rubin rack cost and powered shells re-mark to $11&ndash;19mn/MW. Capex &asymp; GW &times; $/GW, and both terms inflated &mdash; the math is on the <a href="#tab3" onclick="activate(3)">Revision Drivers</a> tab. <span class="src">[MS 12-Jul Exh.2/10]</span></p></details>
-  <details><summary>3 &middot; The three new questions</summary><p><b>How high?</b> Cost-per-GW is still inflating and the ecosystem is still compute-constrained &mdash; MS flags the risk that spend &ldquo;steps up and continues for longer than expected.&rdquo; <b>Who funds it?</b> MS now lays $${MSFCF.META.newIssues_bn.reduce((a,b)=>a+b,0)}bn of new META debt and +$${MSFCF.AMZN.newDebt27_bn}bn of AMZN debt (&rsquo;27) into its own models; FCF prints negative before it recovers. <b>Where&rsquo;s the revenue?</b> The same reports supply the offsets: ~$${TPU.tpuRev_bn.y28}bn of GOOGL merchant TPU sales by &rsquo;28, an AWS backlog of ~$475bn, and a META API priced 30&ndash;85% below peers &mdash; the scoreboard shifts from capex to revenue-per-watt. <span class="src">[MS 12-Jul; MS 29-Jun]</span></p></details>
-  <details><summary>4 &middot; The equity-raise tell &mdash; playbook confirmed</summary><p>${RSRCH.fcfPlaybook} <span class="src">[NSR 12-Jun; MS 12-Jul]</span></p></details>
-  <details><summary>5 &middot; Positioning</summary><p>MS&rsquo;s pick order: META top pick at $${VAL.pts.META} (call options worth ~+$10 of &rsquo;28 EPS), AMZN $${VAL.pts.AMZN} on AWS reacceleration, GOOGL $${VAL.pts.GOOGL} on the TPU/Cloud flywheel, MSFT $${VAL.pts.MSFT}, SPCX $${VAL.pts.SPCX}. The supply-chain rotation logic still applies &mdash; memory remains the tightest chokepoint and cost-per-GW inflation is revenue for the component makers &mdash; but with negative FCF now published, the &ldquo;rotate back to the spenders at the trough&rdquo; leg is closer than it was in June. <span class="src">[MS 12-Jul Exh.4]</span></p></details>
+  <details open><summary>1 &middot; The capitulation, completed &mdash; two months from heresy to consensus</summary><p><b>12-Jun:</b> NSR argues consensus is 20&ndash;35% too low on 2027&ndash;28 capex and that FCF goes negative &mdash; a contrarian bottom-up call built on vendor order books. <b>29-Jun / 12-Jul:</b> Morgan Stanley raises GOOGL, then the whole group, to $1.23tn/$1.40tn and publishes negative &rsquo;27 FCF for three of four majors &mdash; the sell-side moving first. <b>23&ndash;31 Jul:</b> the 2Q26 prints land and <i>consensus itself</i> moves: &rsquo;27 capex $${AGGR.consJun.capex_bn[ai(2027)]}bn &rarr; $${AGGR.consJul.capex_bn[ai(2027)].toLocaleString()}bn, &rsquo;28 $${AGGR.consJun.capex_bn[ai(2028)]}bn &rarr; $${AGGR.consJul.capex_bn[ai(2028)].toLocaleString()}bn, FCF negative in every forecast year. <b>31-Jul:</b> NSR re-raises to $${AGGR.nsrJul.capex_bn[ai(2027)].toLocaleString()}/$${AGGR.nsrJul.capex_bn[ai(2028)].toLocaleString()}bn, noting the street is closing the gap but is still modelling a 2028 deceleration to +${AGGR.consJul.capexGrowthPct[ai(2028)]}%. The dashboard&rsquo;s original question is now settled; what remains is a disagreement about cash generation, not capital spending. <span class="src">[NSR 31-Jul; MS 12-Jul; NSR 12-Jun]</span></p></details>
+  <details><summary>2 &middot; The argument now sits entirely on the OCF line</summary><p>NSR raised &rsquo;27 capex $${AGGR.nsrJun.capex_bn[ai(2027)].toLocaleString()}bn &rarr; $${AGGR.nsrJul.capex_bn[ai(2027)].toLocaleString()}bn (+$${nsrMove27}bn) and &rsquo;28 by +$${nsrMove28}bn &mdash; while leaving <b>revenue and operating cash flow completely unchanged</b> between the two vintages. That is why its FCF collapses to &minus;$${Math.abs(AGGR.nsrJul.fcf_bn[ai(2027)])}bn: the entire raise flows straight through. Consensus made the same choice, cutting &rsquo;27 FCF by $${(AGGR.consJun.fcf_bn[ai(2027)]-AGGR.consJul.fcf_bn[ai(2027)]).toFixed(0)}bn while lifting OCF only $${(AGGR.consJul.ocf_bn[ai(2027)]-AGGR.consJun.ocf_bn[ai(2027)]).toFixed(0)}bn. Every house has raised capex; none has meaningfully raised cash generation. The 2Q prints argue they should have &mdash; three clouds accelerated simultaneously and aggregate backlog reached ~$${ISI.backlogAgg_tn}tn growing ~${ISI.backlogYoYx}x a year. <b>Watch whether brokers raise OCF at 3Q26. That single revision decides which scenario is right.</b> <span class="src">[NSR 31-Jul; ISI 30-Jul]</span></p></details>
+  <details><summary>3 &middot; Read the quality of each raise, not just the sign</summary><p>Four companies raised capex guidance and none cut for demand &mdash; but the raises are not equivalent. <b>GOOGL</b> lifted &rsquo;26 to $195&ndash;205bn for the second straight quarter and attributed it to <i>accelerated delivery of capacity</i>: more compute for the money. <b>AMZN</b> added ~$20bn to reach ~$220bn explicitly because <i>memory got more expensive</i> &mdash; the same capacity at a worse price, and it still expects to be short in &rsquo;26 and &rsquo;27. <b>META</b> only lifted the floor of its range and gave no 2027 number at all. <b>MSFT</b> reaffirmed CY26 and then <i>reduced the reported figure</i> $190bn&rarr;$175bn by extending datacenter useful life 15&rarr;25 years and reclassifying finance leases &mdash; an accounting change MS is explicit is &ldquo;not lower economic investment&rdquo;. Two of the four largest moves this cycle were cost inflation and classification rather than incremental compute purchased. That is the bear case, and it is built from the same prints as the bull case. <span class="src">[ISI 30-Jul; MS/UBS 30-Jul]</span> &mdash; detail on the <a href="#tab5" onclick="activate(5)">Accounting &amp; Depreciation</a> tab.</p></details>
+  <details><summary>4 &middot; Where the revenue comes from &mdash; the ROI question got an answer</summary><p>MS published unit economics on 27-Jul standardized to 1 GW of GB300 at <b>$${ROIC.perGw.allIn_bn}bn all-in</b> ($${ROIC.perGw.itCapex_bn}bn IT on a ${ROIC.perGw.itLifeYrs}-year life + $${ROIC.perGw.nonItCapex_bn}bn non-IT on ${ROIC.perGw.nonItLifeYrs} years, ~$${ROIC.perGw.depreciationPerYr_bn}bn/yr of depreciation). Renting the GPUs returns <b>~${ROIC.paths[0][4]}% ROIC</b>; running your own model on your own infrastructure returns <b>~${ROIC.paths[1][4]}%</b>; renting someone else&rsquo;s infrastructure to serve your model returns <b>~${ROIC.paths[2][4]}%</b>. Every path clears the cost of capital if utilization and pricing hold &mdash; and owning both layers is worth roughly ${ROIC.paths[1][4]-ROIC.paths[2][4]} points. Alongside it the quarter delivered hard demand evidence: AWS AI ARR $25bn (+67% QoQ, 15% of AWS), a $496bn AWS backlog, and MSFT disclosing that the <i>entire</i> $51bn sequential RPO gain came from customers outside the frontier labs. That last one is the strongest available answer to the circularity objection. <span class="src">[MS 27-Jul; MS/UBS 30-Jul; MS 31-Jul]</span></p></details>
+  <details><summary>5 &middot; Depreciation is now the equity story</summary><p>The capex debate is settled; the earnings debate is starting. GOOGL depreciation compounds <b>${ACC.daRamp.cos.GOOGL.cagrPct}% a year</b> to $${ACC.daRamp.cos.GOOGL.da_bn[3].toFixed(0)}bn by &rsquo;28, META <b>${ACC.daRamp.cos.META.cagrPct}%</b> to $${ACC.daRamp.cos.META.da_bn[3].toFixed(0)}bn. Morgan Stanley raised GOOGL capex ${MSREV.GOOGL.pctPrinted[1]}% and <i>cut</i> its price target $${VAL.ptsPrior.GOOGL}&rarr;$${VAL.pts.GOOGL} in the same note; it cut MSFT $${VAL.ptsPrior.MSFT}&rarr;$${VAL.pts.MSFT}. NSR&rsquo;s replatforming framework gives the test that matters: the gap between revenue growth and <i>cash</i> cost growth is the room available to absorb the depreciation wave. MSFT (+18% revenue vs +8% cash costs), GOOGL (+24% vs +19%) and AMZN (+16% vs +12%) all have room. META does not &mdash; +26% revenue against +35% cash costs with capex nearly doubling. More spending is no longer automatically more value. <span class="src">[NSR 31-Jul replatforming; MS company notes 23&ndash;31 Jul]</span></p></details>
+  <details><summary>6 &middot; The playbook</summary><p>${RSRCH.fcfPlaybook} <span class="src">[NSR 12-Jun; NSR 31-Jul]</span></p></details>
 </div>`;
 
-/* ===== TAB 1: LATEST FORECASTS ===== */
+/* ===== TAB 1: 2Q26 SCORECARD (NEW) ===== */
+const q2Verdict = {good:'On track', warn:'Watch', serious:'Stress', critical:'Alert'};
 T(1).innerHTML = `
-<h2>Latest Forecasts (MS 12-Jul-26)</h2><div class="pagq">The new base case: total-company capex and available compute for the five tracked spenders, 2025&ndash;2028.</div>
-<div class="banner" style="border-left-color:var(--cons)"><b>Perimeter:</b> MS Exhibit 1 is <b>total-company capex</b> for GOOGL, AMZN, MSFT (calendarized), META and &mdash; for the first time &mdash; SpaceX (terrestrial compute). NSR/VA exhibits elsewhere in this dashboard are <b>top-4 DC capex</b>. Top-4 subtotals are shown throughout to keep the perimeters comparable; SPCX is always a labeled add-on.</div>
-<div class="grid cards2">
+<h2>2Q26 Scorecard &mdash; what the Jun-26 quarter actually said</h2><div class="pagq">Reported capex, guidance changes, cloud growth and backlog for every major spender. This is the evidence that moved consensus $${AGGR.consJun.capex_bn[ai(2027)]}bn &rarr; $${AGGR.consJul.capex_bn[ai(2027)].toLocaleString()}bn on &rsquo;27 capex in six weeks.</div>
+<div class="banner" style="border-left-color:var(--critical)"><b>Read the basis, not just the number.</b> ${ACC.warning} Each card below states the basis its capex figure is on &mdash; MSFT all-in incl. leases, GOOGL and AMZN cash, META incl. finance-lease principal, ORCL net of prepayments. They are not directly comparable to each other. <a href="#tab5" onclick="activate(5)">Accounting &amp; Depreciation</a> has the reconciliation.</div>
+<div class="grid kpis">
+  <div class="tile"><div class="lab">Core hyperscale capex, Jun-26 qtr</div><div class="val">$${Q2.aggregate.capexQtr_bn.toFixed(0)}bn</div><div class="cx">+${Q2.aggregate.capexQtrGrowthPct}% YoY (Evercore ISI, 7-company quarterly scope). On track for &gt;$900bn in CY26 &mdash; ISI: &ldquo;$1 Trillion by CY26 Year End in Sight&rdquo;</div><span class="chip serious">ISI 30-Jul</span></div>
+  <div class="tile"><div class="lab">Guide raises vs cuts</div><div class="val">4 &ndash; 0</div><div class="cx">GOOGL +$15bn (2nd straight quarter) &middot; AMZN +$20bn &middot; META floor +$5bn &middot; ORCL FY27 to ~$70bn. MSFT reaffirmed and cut only for accounting</div><span class="chip good">No demand-driven cuts</span></div>
+  <div class="tile"><div class="lab">Aggregate backlog / RPO</div><div class="val">~$${Q2.aggregate.backlog_tn}tn</div><div class="cx">+${Q2.aggregate.backlogQoQPct}% QoQ, ~${Q2.aggregate.backlogYoYx}x YoY. MSFT $678bn (+84%) &middot; AWS $496bn (+$132bn QoQ) &middot; Google Cloud $514bn (+$52bn QoQ)</div><span class="chip good">Forward revenue booked</span></div>
+  <div class="tile"><div class="lab">Supply-constrained</div><div class="val">3 of 3</div><div class="cx">Every cloud says demand exceeds supply. AMZN is explicit that it will still be short in <b>2027</b> &mdash; the strongest such language published this cycle</div><span class="chip good">No one has caught up</span></div>
+</div>
+<div class="card" style="margin-top:14px">
+  <h3>Quarterly capex, core hyperscalers ($bn) &mdash; Evercore ISI</h3><div class="q">Mar-25 through Dec-27E. SPCX, Nebius and IREN are excluded from ISI&rsquo;s quarterly total by its own construction and appear only in the annual table on <a href="#tab2" onclick="activate(2)">Latest Forecasts</a>.</div>
+  <div class="chartbox tall"><canvas id="isiQtr"></canvas></div>
+  <div class="note">The Jun-26 quarter alone was <b>$${Q2.aggregate.capexQtr_bn.toFixed(0)}bn, +${Q2.aggregate.capexQtrGrowthPct}% YoY</b>. ${ISI.revision}<br><b>⚠ Scope change inside the series:</b> ${ISI.qScopeNote} Separately, CoreWeave&rsquo;s own 2025 quarters sum to $${ISI.qCos.CRWV.slice(0,4).reduce((a,b)=>a+b,0).toFixed(1)}bn against a printed 2025 annual of $${ISI.cos.CRWV.capex_bn[ii(2025)].toFixed(1)}bn &mdash; both carried verbatim. <span class="src">[${ISI.src}]</span></div>
+</div>
+<div class="grid cards2" style="margin-top:14px">
+  ${Object.keys(Q2.cos).map(c=>{const q=Q2.cos[c]; return `
+  <div class="card">
+    <h3>${c} <span class="chip ${q.verdict}" style="margin-left:6px">${q2Verdict[q.verdict]}</span></h3>
+    <div class="q">Reported capex <b>${q.capexHeadline}</b> &middot; <i>${q.capexBasis}</i></div>
+    <table>${q.capexNums.map(n=>`<tr><td style="text-align:left">${n[0]}</td><td style="text-align:left">${n[1]}</td></tr>`).join('')}</table>
+    <table style="margin-top:8px">
+      <tr><td style="text-align:left;width:22%">Cloud / revenue</td><td style="text-align:left">${q.cloud}</td></tr>
+      <tr><td style="text-align:left">Backlog</td><td style="text-align:left">${q.backlog}</td></tr>
+      <tr><td style="text-align:left">Capacity</td><td style="text-align:left">${q.capacity}</td></tr>
+    </table>
+    <div class="note">${q.extra}</div>
+  </div>`;}).join('')}
+</div>
+<div class="card" style="margin-top:14px">
+  <h3>The quality of the raises</h3><div class="q">Four companies raised capex. They did not raise it for the same reason &mdash; and that distinction is the whole bull/bear argument.</div>
+  <table>
+    <tr><th style="text-align:left">Company</th><th style="text-align:left">Guide move</th><th style="text-align:left">Stated reason</th><th style="text-align:left">Reads as</th></tr>
+    <tr><td class="co">GOOGL</td><td style="text-align:left">$180&ndash;190bn &rarr; $195&ndash;205bn</td><td style="text-align:left">&ldquo;An acceleration in the delivery of capacity to meet growing demand&rdquo;</td><td style="text-align:left"><span class="chip good">More compute</span> Highest-quality raise of the four &mdash; and the second consecutive one</td></tr>
+    <tr><td class="co">AMZN</td><td style="text-align:left">~$200bn &rarr; ~$220bn</td><td style="text-align:left">&ldquo;The higher cost of memory, pushing this number up from our prior estimate&rdquo;</td><td style="text-align:left"><span class="chip warn">Same compute, worse price</span> Cost inflation, not incremental capacity &mdash; yet still short in &rsquo;26 and &rsquo;27</td></tr>
+    <tr><td class="co">META</td><td style="text-align:left">$125&ndash;145bn &rarr; $130&ndash;145bn</td><td style="text-align:left">Floor lifted; ceiling unchanged; no 2027 guide given</td><td style="text-align:left"><span class="chip warn">Narrowing, not raising</span> MS left its forecast unchanged &mdash; it was already at the top of the range</td></tr>
+    <tr><td class="co">MSFT</td><td style="text-align:left">$190bn reaffirmed &rarr; $175bn reported</td><td style="text-align:left">Useful life 15&rarr;25 yrs; finance leases reclassified to operating</td><td style="text-align:left"><span class="chip critical">Accounting</span> MS: &ldquo;not lower economic investment&rdquo;. Lease obligations rose $136bn the same quarter</td></tr>
+    <tr><td class="co">ORCL</td><td style="text-align:left">FY26 $48bn &rarr; FY27 ~$70bn</td><td style="text-align:left">Net cash outlay; reported capex $20&ndash;25bn higher on prepayment timing</td><td style="text-align:left"><span class="chip serious">Real, and levered</span> Largest proportional step-up in the group, at 2.7x net leverage</td></tr>
+  </table>
+  <div class="note">${Q2.aggregate.note} <span class="src">[${Q2.src}]</span></div>
+</div>`;
+
+/* Stack the six always-in-scope names plus CoreWeave. CRWV only enters ISI's printed
+   quarterly total from Mar-26, so the tooltip shows BOTH the stack sum and the printed
+   figure — where they diverge (the four 2025 quarters) that is the scope change, not an error. */
+const ISIQ=[...ISI.qCoreScope,'CRWV'];
+const isiQStack=ISI.qLabels.map((_,i)=>ISIQ.reduce((a,c)=>a+(ISI.qCos[c][i]||0),0));
+mkChart('isiQtr',{type:'bar',data:{labels:ISI.qLabels,datasets:
+  ISIQ.map((c,i)=>({label:c+(c==='CRWV'?' (in ISI total from Mar-26)':''), data:ISI.qCos[c], stack:'s', borderRadius:2, categoryPercentage:0.8,
+    backgroundColor:ISI.qLabels.map((l,li)=>(C[c]||['#5aa9c9','#7a8b99','#b0894f'][i%3])+(li>5?'99':'e6'))}))},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true, splitAfter:'Jun-26'},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y?.toFixed(1)}bn`,
+    footer:items=>{const i=items[0].dataIndex; const p=ISI.qCoreTotal_bn[i], s=isiQStack[i];
+      return `Stack sum: $${s.toFixed(1)}bn\nISI printed total: $${p.toFixed(1)}bn` + (Math.abs(s-p)>0.06?`\n(differs by $${(s-p).toFixed(1)}bn — CoreWeave not yet in ISI's total)`:'');}}}},
+  scales:{x:{...xNoGrid, stacked:true}, y:{...yGrid, stacked:true, title:{display:true,text:'$bn'}}}}});
+
+/* ===== TAB 2: LATEST FORECASTS ===== */
+T(2).innerHTML = `
+<h2>Latest Forecasts &mdash; three perimeters, post-2Q26</h2><div class="pagq">The aggregate view that now frames the dashboard (NSR 31-Jul), the per-company calendar-year canon (Evercore ISI 30-Jul), and the MS 12-Jul five-company table retained as the June baseline.</div>
+<div class="banner" style="border-left-color:var(--cons)"><b>Three perimeters, never mixed.</b> <b>(a) Aggregate hyperscalers, total-company</b> &mdash; NSR 31-Jul, the new central exhibit. <b>(b) Ten companies, total-company, calendar years</b> &mdash; Evercore ISI, which adds Oracle, CoreWeave, SpaceX, Nebius and IREN and is the only clean per-company calendar table published this cycle. <b>(c) MS five-company, total-company</b> &mdash; the 12-Jul vintage, retained because post-2Q26 MS no longer publishes a comparable calendar total (its MSFT note is fiscal-June while the others are calendar). Top-4 subtotals are shown throughout; SPCX is always a labeled add-on.</div>
+<div class="card">
+  <h3>The new central exhibit &mdash; NSR vs consensus, both vintages ($bn)</h3><div class="q">Aggregate hyperscalers, total-company capex. Solid = 30-Jul vintage, dashed = 12-Jun vintage. The distance between the two blue lines is the capitulation.</div>
+  <div class="chartbox tall"><canvas id="aggCapex"></canvas></div>
+  <table>
+    <tr><th>$bn</th>${AGGR.years.map((y,i)=>`<th>${y}${i>0?'E':'A'}</th>`).join('')}<th style="text-align:left">Move since 12-Jun</th></tr>
+    ${[['consJun','Consensus (VA), 12-Jun'],['consJul','Consensus (VA), 30-Jul'],['nsrJun','NSR, 12-Jun'],['nsrJul','NSR, 30-Jul']].map(([k,lab])=>{
+      const v=AGGR[k], base=k.startsWith('cons')?AGGR.consJun:AGGR.nsrJun, isNew=k.endsWith('Jul');
+      return `<tr><td class="co">${lab}</td>${v.capex_bn.map(x=>`<td>${isNew?'<b>'+x.toLocaleString()+'</b>':x.toLocaleString()}</td>`).join('')}<td style="text-align:left">${isNew?`<span class="pos">+$${(v.capex_bn[ai(2027)]-base.capex_bn[ai(2027)]).toFixed(0)}bn (&rsquo;27) / +$${(v.capex_bn[ai(2028)]-base.capex_bn[ai(2028)]).toFixed(0)}bn (&rsquo;28)</span>`:'&mdash; baseline'}</td></tr>`;}).join('')}
+    <tr><td class="co">Remaining NSR&ndash;consensus gap</td><td>&mdash;</td><td>+${(AGGR.nsrJul.capex_bn[ai(2026)]-AGGR.consJul.capex_bn[ai(2026)]).toFixed(0)}</td><td><b>+${gapNsrCons27.toFixed(0)}</b></td><td><b>+${gapNsrCons28.toFixed(0)}</b></td><td style="text-align:left">Was +$${(AGGR.nsrJun.capex_bn[ai(2027)]-AGGR.consJun.capex_bn[ai(2027)]).toFixed(0)}bn / +$${(AGGR.nsrJun.capex_bn[ai(2028)]-AGGR.consJun.capex_bn[ai(2028)]).toFixed(0)}bn on 12-Jun</td></tr>
+  </table>
+  <div class="note"><b>${AGGR.note}</b> Consensus lifted &rsquo;27 OCF only $${(AGGR.consJul.ocf_bn[ai(2027)]-AGGR.consJun.ocf_bn[ai(2027)]).toFixed(0)}bn against a $${consMove27.toFixed(0)}bn capex raise. <span class="src">[${AGGR.src}]</span></div>
+</div>
+<div class="card" style="margin-top:14px">
+  <h3>FCF: the sign flipped in consensus, not just at the outliers ($bn)</h3><div class="q">Aggregate hyperscaler free cash flow on all four vintages</div>
+  <div class="chartbox"><canvas id="aggFcf"></canvas></div>
+  <table>
+    <tr><th>$bn</th>${AGGR.years.map((y,i)=>`<th>${y}${i>0?'E':'A'}</th>`).join('')}</tr>
+    ${[['consJun','Consensus, 12-Jun'],['consJul','Consensus, 30-Jul'],['nsrJun','NSR, 12-Jun'],['nsrJul','NSR, 30-Jul']].map(([k,lab])=>
+      `<tr><td class="co">${lab}</td>${AGGR[k].fcf_bn.map(x=>`<td class="${x<0?'neg':'pos'}">${x<0?'−$'+Math.abs(x):'+$'+x}</td>`).join('')}</tr>`).join('')}
+    <tr><td class="co">Capex / OCF, 30-Jul consensus</td>${AGGR.years.map(y=>`<td class="${capOcf(AGGR.consJul,y)>=1?'neg':''}">${capOcf(AGGR.consJul,y).toFixed(2)}x</td>`).join('')}</tr>
+    <tr><td class="co">Capex / OCF, 30-Jul NSR</td>${AGGR.years.map(y=>`<td class="${capOcf(AGGR.nsrJul,y)>=1?'neg':''}">${capOcf(AGGR.nsrJul,y).toFixed(2)}x</td>`).join('')}</tr>
+    <tr><td class="co">FCF margin, 30-Jul consensus</td>${AGGR.years.map(y=>`<td class="${fcfMgn(AGGR.consJul,y)<0?'neg':'pos'}">${fcfMgn(AGGR.consJul,y).toFixed(1)}%</td>`).join('')}</tr>
+  </table>
+  <div class="note">Consensus now carries a cash deficit in all three forecast years and a capex/OCF ratio above 1.0x in every one of them. In June it modelled a recovery to +$${AGGR.consJun.fcf_bn[ai(2028)]}bn by &rsquo;28. <span class="src">[${AGGR.src}]</span></div>
+</div>
+<div class="card" style="margin-top:14px">
+  <h3>Per-company capex, calendar years ($bn) &mdash; Evercore ISI, ten companies</h3><div class="q">The widest perimeter and the only clean calendar-year per-company table published post-2Q26. Cash capex basis (inferred).</div>
+  <div class="chartbox tall"><canvas id="isiStack"></canvas></div>
+  <table>
+    <tr><th>$bn</th>${ISI.years.map(y=>`<th>${y}${y>2025?'E':''}</th>`).join('')}<th>&rsquo;26E y/y</th><th>&rsquo;27E y/y</th></tr>
+    ${ISICOS.map(c=>{const o=ISI.cos[c]; return `<tr><td class="co"><span class="swatch" style="background:${C[c]||'#7a8b99'}"></span>${o.name}</td>${o.capex_bn.map(v=>`<td>${v==null?'&ndash;':v.toFixed(1)}</td>`).join('')}<td>${o.growthPct[2]==null?'&ndash;':'+'+o.growthPct[2]+'%'}</td><td>${o.growthPct[3]==null?'&ndash;':'+'+o.growthPct[3]+'%'}</td></tr>`;}).join('')}
+    <tr><td class="co">Core US Hyperscale <span class="chip neutral">all 10, printed</span></td>${ISI.coreTotal_bn.map(v=>`<td><b>${v.toFixed(0)}</b></td>`).join('')}<td><b>+${ISI.coreTotalGrowthPct[2]}%</b></td><td><b>+${ISI.coreTotalGrowthPct[3]}%</b></td></tr>
+  </table>
+  <div class="note"><b>Scope warning, verified arithmetically:</b> the <i>annual</i> Core US Hyperscale row above sums all ten companies; the <i>quarterly</i> row on the <a href="#tab1" onclick="activate(1)">2Q26 Scorecard</a> sums only seven (it excludes SpaceX, Nebius and IREN). Never cross-sum the two. ${ISI.approach1tn}. Basis: ${ISI.basis}. <span class="src">[${ISI.src}]</span></div>
+</div>
+<div class="grid cards2" style="margin-top:14px">
   <div class="card" style="grid-column:1/-1">
-    <h3>Capex by company, 2025&ndash;2028 ($bn) &mdash; MS Exhibit 1</h3><div class="q">Stacked by company; SPCX shown as the lighter add-on segment; dashed line = top-4 subtotal (comparable perimeter)</div>
+    <h3>Capex by company, 2025&ndash;2028 ($bn) &mdash; MS Exhibit 1 <span class="chip neutral" style="margin-left:6px">12-Jul vintage</span></h3><div class="q">The June baseline, retained for continuity. Stacked by company; SPCX shown as the lighter add-on segment; dashed line = top-4 subtotal. <b>Superseded</b> by the ISI table above for per-company work &mdash; post-2Q26 MS calendarizes GOOGL/META/AMZN but reports MSFT on fiscal-June, so no comparable MS five-company calendar total exists.</div>
     <div class="chartbox tall"><canvas id="msStack"></canvas></div>
     <div class="note">Printed 5-co totals: $${MS.total5_bn.map(v=>v.toLocaleString()).join('bn / $')}bn (y/y +${MS.total5GrowthPct.slice(1).join('% / +')}%). MS raised the &rsquo;27/&rsquo;28 totals by <b>+${MS.raisedTotalsPct.y27}% / +${MS.raisedTotalsPct.y28}%</b> in this note. Component sums can differ from printed totals by rounding &mdash; exhibit figures are used verbatim. <span class="src">[${MS.src}]</span></div>
     <table>
@@ -283,37 +398,65 @@ mkChart('msGw',{type:'bar',data:{labels:MSGW.years,datasets:Object.keys(MSGW.cos
     footer:items=>{const i=items[0].dataIndex; return `Total: ${MSGW.total_gw[i].toFixed(1)} GW`;}}}},
   scales:{x:{...xNoGrid, stacked:true}, y:{...yGrid, stacked:true, title:{display:true,text:'GW'}}}}});
 
-/* ===== TAB 2: PRIOR VS NEW ===== */
-T(2).innerHTML = `
-<h2>Prior vs New: The Capitulation</h2><div class="pagq">The MS numbers against both baselines: MS&rsquo;s own prior estimates (the clean revision math) and the three views this dashboard already tracked (FactSet, Visible Alpha, NSR bottom-up).</div>
+/* tab 2 — the new central exhibit: four vintages of aggregate capex */
+mkChart('aggCapex',{type:'line',data:{labels:AGGR.years,datasets:[
+  lineDS('Consensus (VA), 30-Jul',AGGR.consJul.capex_bn,'#3987e5',{pointRadius:4,borderWidth:2.5}),
+  lineDS('Consensus (VA), 12-Jun',AGGR.consJun.capex_bn,'#3987e5',{borderDash:[5,4],pointRadius:2,borderWidth:1.5}),
+  lineDS('NSR, 30-Jul',AGGR.nsrJul.capex_bn,'#ec835a',{pointRadius:4,borderWidth:2.5}),
+  lineDS('NSR, 12-Jun',AGGR.nsrJun.capex_bn,'#ec835a',{borderDash:[5,4],pointRadius:2,borderWidth:1.5})]},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true, splitAfter:2025},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y?.toLocaleString()}bn`}}},
+  scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn'}}}}});
+mkChart('aggFcf',{type:'line',data:{labels:AGGR.years,datasets:[
+  lineDS('Consensus (VA), 30-Jul',AGGR.consJul.fcf_bn,'#3987e5',{pointRadius:4,borderWidth:2.5}),
+  lineDS('Consensus (VA), 12-Jun',AGGR.consJun.fcf_bn,'#3987e5',{borderDash:[5,4],pointRadius:2,borderWidth:1.5}),
+  lineDS('NSR, 30-Jul',AGGR.nsrJul.fcf_bn,'#ec835a',{pointRadius:4,borderWidth:2.5}),
+  lineDS('NSR, 12-Jun',AGGR.nsrJun.fcf_bn,'#ec835a',{borderDash:[5,4],pointRadius:2,borderWidth:1.5})]},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true, splitAfter:2025},
+  thresh:{lines:[{v:0,t:'FCF zero',c:'#d03b3b'}]},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y<0?'−':'+'}$${Math.abs(ctx.parsed.y).toFixed(0)}bn`}}},
+  scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn'}}}}});
+mkChart('isiStack',{type:'bar',data:{labels:ISI.years,datasets:ISICOS.map((c,i)=>({
+  label:ISI.cos[c].name, data:ISI.cos[c].capex_bn, stack:'s', borderRadius:2, categoryPercentage:0.7,
+  backgroundColor:ISI.years.map(y=>(C[c]||['#5aa9c9','#7a8b99','#b0894f','#8f6f9e','#6f9e8f','#9e8f6f'][i%6])+(y>2025?'99':'e6'))}))},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true, splitAfter:2025},
+  tooltip:{callbacks:{label:ctx=>ctx.parsed.y==null?null:` ${ctx.dataset.label}: $${ctx.parsed.y.toFixed(1)}bn`,
+    footer:items=>{const i=items[0].dataIndex; return `Core US Hyperscale (10 cos): $${ISI.coreTotal_bn[i].toFixed(0)}bn (+${ISI.coreTotalGrowthPct[i]}%)`;}}}},
+  scales:{x:{...xNoGrid, stacked:true}, y:{...yGrid, stacked:true, title:{display:true,text:'$bn'}}}}});
+
+/* ===== TAB 3: PRIOR VS NEW ===== */
+T(3).innerHTML = `
+<h2>Prior vs New: The Capitulation, Completed</h2><div class="pagq">Two revision cycles in seven weeks. First the sell-side moved (MS, 29-Jun and 12-Jul); then, on the 2Q26 prints, consensus itself moved. This tab tracks both &mdash; the aggregate ladder and the per-company revision math.</div>
 <div class="grid cards2">
   <div class="card" style="grid-column:1/-1">
-    <h3>The estimate ladder &mdash; top-4 capex, all four views ($bn)</h3><div class="q">Bars: VA consensus, NSR bottom-up, MS 12-Jul (top-4 derived). Line: FactSet consensus aggregate (csp_data.js, deliberately stale).</div>
+    <h3>The estimate ladder &mdash; every view this dashboard tracks ($bn)</h3><div class="q">Bars: consensus and NSR at both vintages. Line: FactSet consensus aggregate (csp_data.js, deliberately stale). Perimeters differ &mdash; read the table.</div>
     <div class="chartbox tall"><canvas id="gapCapex"></canvas></div>
     <table>
-      <tr><th>Top-4, $bn</th><th>2027E</th><th>MS gap &rsquo;27</th><th>2028E</th><th>MS gap &rsquo;28</th><th style="text-align:left">Perimeter</th></tr>
-      <tr><td class="co">FactSet consensus (stale foil)</td><td>${fsCap(2027).toFixed(0)}</td><td class="pos">+${gapMsFs27.toFixed(0)} (+${(gapMsFs27/fsCap(2027)*100).toFixed(0)}%)</td><td>${fsCap(2028).toFixed(0)}</td><td class="pos">+${gapMsFs28.toFixed(0)} (+${(gapMsFs28/fsCap(2028)*100).toFixed(0)}%)</td><td style="text-align:left">Total-company capex</td></tr>
-      <tr><td class="co">Visible Alpha consensus (NSR Exh.2)</td><td>${VA.capex_bn[iv(2027)]}</td><td class="pos">+${gapMsVa27.toFixed(0)} (+${(gapMsVa27/VA.capex_bn[iv(2027)]*100).toFixed(0)}%)</td><td>${VA.capex_bn[iv(2028)]}</td><td class="pos">+${gapMsVa28.toFixed(0)} (+${(gapMsVa28/VA.capex_bn[iv(2028)]*100).toFixed(0)}%)</td><td style="text-align:left">DC capex</td></tr>
-      <tr><td class="co">NSR bottom-up (Exh.5, 12-Jun)</td><td>${ALT.capex_bn[iv(2027)]}</td><td class="pos">+${gapMsNsr27.toFixed(0)} (+${(gapMsNsr27/ALT.capex_bn[iv(2027)]*100).toFixed(0)}%)</td><td>${ALT.capex_bn[iv(2028)]}</td><td class="pos">+${gapMsNsr28.toFixed(0)} (+${(gapMsNsr28/ALT.capex_bn[iv(2028)]*100).toFixed(0)}%)</td><td style="text-align:left">DC capex &mdash; MS is total-company, so this gap is partly perimeter</td></tr>
-      <tr><td class="co">MS 12-Jul (top-4 derived sum)</td><td><b>${MS4[mi(2027)].toLocaleString()}</b></td><td>&mdash;</td><td><b>${MS4[mi(2028)].toLocaleString()}</b></td><td>&mdash;</td><td style="text-align:left">Total-company capex</td></tr>
+      <tr><th>$bn</th><th>2027E</th><th>2028E</th><th style="text-align:left">Perimeter</th><th style="text-align:left">Status</th></tr>
+      <tr><td class="co">FactSet consensus (stale foil)</td><td>${fsCap(2027).toFixed(0)}</td><td>${fsCap(2028).toFixed(0)}</td><td style="text-align:left">Top-4, total-company, FY basis</td><td style="text-align:left"><span class="chip critical">Frozen at Jul-26</span> Deliberately not refreshed &mdash; the measuring stick</td></tr>
+      <tr><td class="co">Visible Alpha consensus, 12-Jun</td><td>${AGGR.consJun.capex_bn[ai(2027)]}</td><td>${AGGR.consJun.capex_bn[ai(2028)]}</td><td style="text-align:left">Aggregate, total-company</td><td style="text-align:left">The view the dashboard was built to challenge</td></tr>
+      <tr><td class="co">Visible Alpha consensus, 30-Jul</td><td><b>${AGGR.consJul.capex_bn[ai(2027)].toLocaleString()}</b> <span class="pos">(+${consMove27.toFixed(0)}, +${consMovePct27.toFixed(0)}%)</span></td><td><b>${AGGR.consJul.capex_bn[ai(2028)].toLocaleString()}</b> <span class="pos">(+${consMove28.toFixed(0)})</span></td><td style="text-align:left">Aggregate, total-company</td><td style="text-align:left"><span class="chip good">Capitulated</span> Six weeks, one earnings cycle</td></tr>
+      <tr><td class="co">MS 12-Jul (top-4 derived sum)</td><td>${MS4[mi(2027)].toLocaleString()}</td><td>${MS4[mi(2028)].toLocaleString()}</td><td style="text-align:left">Top-4, total-company, calendar</td><td style="text-align:left">The June sell-side leader &mdash; consensus has now passed it</td></tr>
+      <tr><td class="co">Evercore ISI, 30-Jul</td><td>${ISI.coreTotal_bn[ii(2027)].toFixed(0)}</td><td>&ndash;</td><td style="text-align:left">Ten companies, total-company, calendar</td><td style="text-align:left">Widest per-company view; adds ORCL, CRWV, SPCX, NBIS, IREN</td></tr>
+      <tr><td class="co">NSR bottom-up, 12-Jun</td><td>${AGGR.nsrJun.capex_bn[ai(2027)].toLocaleString()}</td><td>${AGGR.nsrJun.capex_bn[ai(2028)].toLocaleString()}</td><td style="text-align:left">Aggregate, total-company</td><td style="text-align:left">The original contrarian call &mdash; now below consensus on &rsquo;26</td></tr>
+      <tr><td class="co">NSR bottom-up, 30-Jul</td><td><b>${AGGR.nsrJul.capex_bn[ai(2027)].toLocaleString()}</b> <span class="pos">(+${nsrMove27})</span></td><td><b>${AGGR.nsrJul.capex_bn[ai(2028)].toLocaleString()}</b> <span class="pos">(+${nsrMove28})</span></td><td style="text-align:left">Aggregate, total-company</td><td style="text-align:left"><span class="chip serious">Still above</span> +$${gapNsrCons27.toFixed(0)}/+$${gapNsrCons28.toFixed(0)}bn vs consensus</td></tr>
     </table>
-    <div class="note">The dashboard&rsquo;s June question &mdash; &ldquo;is consensus 20&ndash;35% too low?&rdquo; &mdash; is answered by MS at <b>+${(gapMsFs27/fsCap(2027)*100).toFixed(0)}%/+${(gapMsFs28/fsCap(2028)*100).toFixed(0)}%</b> above the stale FactSet base. Even NSR&rsquo;s bottom-up, built as the aggressive alternative, is now exceeded (part of that is total-company vs DC-capex perimeter).</div>
+    <div class="note">The dashboard&rsquo;s June question &mdash; &ldquo;is consensus 20&ndash;35% too low?&rdquo; &mdash; has been answered by consensus itself: <b>+${consMovePct27.toFixed(0)}% on &rsquo;27 and +${(consMove28/AGGR.consJun.capex_bn[ai(2028)]*100).toFixed(0)}% on &rsquo;28</b>, landing inside the range NSR called. Against the frozen FactSet foil the total move is now <b>+${((AGGR.consJul.capex_bn[ai(2027)]-fsCap(2027))/fsCap(2027)*100).toFixed(0)}%</b> on &rsquo;27. What has <i>not</i> closed is the NSR gap: +$${gapNsrCons27.toFixed(0)}bn in &rsquo;27 and +$${gapNsrCons28.toFixed(0)}bn in &rsquo;28, because consensus still models a deceleration to +${AGGR.consJul.capexGrowthPct[ai(2028)]}% in 2028.</div>
   </div>
   <div class="card">
-    <h3>MS prior &rarr; MS new, by company ($bn)</h3><div class="q">The clean revision math &mdash; printed priors only</div>
+    <h3>MS prior &rarr; MS new, by company ($bn) &mdash; the 2Q26 round</h3><div class="q">Every company now has a published revision table. Three raises and one accounting-only cut.</div>
     <table>
       <tr><th></th><th>&rsquo;26 prior&rarr;new</th><th>&rsquo;27 prior&rarr;new</th><th>&rsquo;28 prior&rarr;new</th><th>Printed %</th></tr>
-      <tr><td class="co">META</td><td>${MSREV.META.prior[0].toFixed(0)}&rarr;${MSREV.META.now[0].toFixed(0)}</td><td>${MSREV.META.prior[1].toFixed(0)}&rarr;<b>${MSREV.META.now[1].toFixed(0)}</b> <span class="pos">(+${revD('META',1).toFixed(0)})</span></td><td>${MSREV.META.prior[2].toFixed(0)}&rarr;<b>${MSREV.META.now[2].toFixed(0)}</b> <span class="pos">(+${revD('META',2).toFixed(0)})</span></td><td>${MSREV.META.pctPrinted.map(v=>(v>0?'+':'')+v+'%').join(' / ')}</td></tr>
-      <tr><td class="co">AMZN <span class="chip neutral">cash</span></td><td>${MSREV.AMZN.prior[0].toFixed(0)}&rarr;${MSREV.AMZN.now[0].toFixed(0)}</td><td>${MSREV.AMZN.prior[1].toFixed(0)}&rarr;<b>${MSREV.AMZN.now[1].toFixed(0)}</b> <span class="pos">(+${revD('AMZN',1).toFixed(0)})</span></td><td>${MSREV.AMZN.prior[2].toFixed(0)}&rarr;<b>${MSREV.AMZN.now[2].toFixed(0)}</b> <span class="pos">(+${revD('AMZN',2).toFixed(0)})</span></td><td>+${MSREV.AMZN.pctPrinted.join('% / +')}%</td></tr>
-      <tr><td class="co">GOOGL <span class="chip neutral">29-Jun</span></td><td>${MSREV.GOOGL.cashCapex[1].toFixed(0)} unch</td><td>~${MSREV.GOOGL.prior27Approx}&rarr;<b>${MSREV.GOOGL.cashCapex[2].toFixed(0)}</b> <span class="pos">(+${googlD27.toFixed(0)})</span></td><td><b>${MSREV.GOOGL.cashCapex[3].toFixed(0)}</b></td><td>${MSREV.GOOGL.pctPrinted27}</td></tr>
-      <tr><td class="co">MSFT</td><td colspan="4" style="text-align:left">${MSREV.MSFT.note}</td></tr>
+      ${MSREVCAL.map(c=>{const r=MSREV[c]; const sgn=(v)=>(v>=0?'<span class="pos">(+':'<span class="neg">(&minus;')+Math.abs(v).toFixed(1)+')</span>';
+        return `<tr><td class="co">${c}</td><td>${r.prior[0].toFixed(0)}&rarr;${r.now[0].toFixed(0)}</td><td>${r.prior[1].toFixed(0)}&rarr;<b>${r.now[1].toFixed(0)}</b> ${sgn(revD(c,1))}</td><td>${r.prior[2].toFixed(0)}&rarr;<b>${r.now[2].toFixed(0)}</b> ${sgn(revD(c,2))}</td><td>${r.pctPrinted.map(v=>(v>0?'+':'')+v+'%').join(' / ')}</td></tr>`;}).join('')}
+      <tr><td class="co">MSFT <span class="chip warn">FY27&ndash;29</span></td><td>${MSREV.MSFT.prior[0].toFixed(0)}&rarr;<b>${MSREV.MSFT.now[0].toFixed(0)}</b></td><td>${MSREV.MSFT.prior[1].toFixed(0)}&rarr;<b>${MSREV.MSFT.now[1].toFixed(0)}</b></td><td>${MSREV.MSFT.prior[2].toFixed(0)}&rarr;<b>${MSREV.MSFT.now[2].toFixed(0)}</b></td><td class="neg">${MSREV.MSFT.pctPrinted.join('% / ')}%</td></tr>
     </table>
-    <div class="note"><b>Contribution:</b> the two notes together raise printed &rsquo;27 estimates by <b>+$${cum27.toFixed(0)}bn</b> &mdash; GOOGL ${(googlD27/cum27*100).toFixed(0)}%, META ${(revD('META',1)/cum27*100).toFixed(0)}%, AMZN ${(revD('AMZN',1)/cum27*100).toFixed(0)}% (MSFT untracked). Separately, the 12-Jul note&rsquo;s printed +${MS.raisedTotalsPct.y27}%/+${MS.raisedTotalsPct.y28}% total raise implies ~+$${impRaise27.toFixed(0)}bn (&rsquo;27) / ~+$${impRaise28.toFixed(0)}bn (&rsquo;28) on the 5-co totals &mdash; implied from printed %, not printed $; GOOGL&rsquo;s 29-Jun raise is already inside the 12-Jul &ldquo;prior&rdquo;, so the two views must not be summed. META: ${MSREV.META.note}. AMZN: ${MSREV.AMZN.basis}. <span class="src">[${MSREV.src}]</span></div>
+    <div class="note"><b>Contribution:</b> the three calendar-year names raise printed &rsquo;27 estimates by <b>+$${cum27.toFixed(0)}bn</b> and &rsquo;28 by <b>+$${cum28.toFixed(0)}bn</b> &mdash; GOOGL contributes ${(revD('GOOGL',1)/cum27*100).toFixed(0)}% of the &rsquo;27 move, AMZN ${(revD('AMZN',1)/cum27*100).toFixed(0)}%, META ${(revD('META',1)/cum27*100).toFixed(0)}%. <b>MSFT is excluded from that sum</b>: its numbers are fiscal-June FY27&ndash;29, not calendar &rsquo;26&ndash;&rsquo;28, and its &minus;$${Math.abs(msftAcctCut27).toFixed(0)}bn FY27 cut is an accounting reclassification, not a spending decision. ${MSREV.summary} <span class="src">[${MSREV.src}]</span></div>
   </div>
   <div class="card">
-    <h3>Revision bars &mdash; prior vs new, 2027 &amp; 2028 ($bn)</h3><div class="q">META &amp; AMZN from 12-Jul Exh.11/13; GOOGL from the 29-Jun note</div>
+    <h3>Revision bars &mdash; prior vs new, 2027 &amp; 2028 ($bn)</h3><div class="q">The three calendar-year names. MSFT is on a different fiscal basis and is shown in the table, not the chart.</div>
     <div class="chartbox"><canvas id="msRevBars"></canvas></div>
-    <div class="note">GOOGL&rsquo;s &rsquo;28 prior was not re-printed; only the new $${MSREV.GOOGL.cashCapex[3].toFixed(0)}bn is shown. ${MSREV.GOOGL.note}.</div>
+    <div class="note">META: ${MSREV.META.note}. GOOGL: ${MSREV.GOOGL.note}.</div>
   </div>
   <div class="card" style="grid-column:1/-1">
     <h3>The stale foil &mdash; FactSet per-company consensus vs the MS path ($bn)</h3><div class="q">Stacked bars: FactSet (csp_data.js, FY basis, deliberately not refreshed). Red dashed line: MS 12-Jul top-4 (CY, total-company). MSFT&rsquo;s fiscal-vs-calendar mismatch inflates its share of the visual gap.</div>
@@ -324,7 +467,7 @@ T(2).innerHTML = `
     <details><summary>FactSet data table</summary><table id="tblCapex"></table></details>
   </div>
   <div class="card" style="grid-column:1/-1">
-    <h3>FCF: prior &rarr; new ($bn) &mdash; the sign flips</h3><div class="q">MS now publishes what consensus &ldquo;refused to model&rdquo;: negative 2027 FCF at three of the four majors</div>
+    <h3>FCF: prior &rarr; new ($bn) &mdash; the sign flips <span class="chip neutral" style="margin-left:6px">12-Jul vintage</span></h3><div class="q">The June round, when MS published what consensus &ldquo;refused to model&rdquo;. Consensus has since followed &mdash; aggregate VA FCF is now &minus;$${Math.abs(AGGR.consJul.fcf_bn[ai(2027)])}bn in &rsquo;27 &mdash; and the post-2Q26 per-company numbers are on the <a href="#tab6" onclick="activate(6)">Companies</a> tab.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
       <div>
         <table>
@@ -342,7 +485,7 @@ T(2).innerHTML = `
     <div class="note">MS&rsquo;s three published &rsquo;27 numbers sum to <b>${signed(ms3Fcf27)}</b> &mdash; nearly identical to NSR&rsquo;s ${signed(ALT.fcf_bn[iv(2027)],0)} aggregate call from a month earlier, and a ~$${(fsFcf(2027)-ms3Fcf27).toFixed(0)}bn swing vs the stale FactSet consensus (+$${fsFcf(2027).toFixed(0)}bn). MSFT FCF revision not published. <span class="src">[${MSFCF.src}]</span></div>
   </div>
   <div class="card" style="grid-column:1/-1">
-    <details><summary>Reference: Visible Alpha consensus aggregate (NSR Exh.2) &mdash; the table NSR called &ldquo;wishful thinking?&rdquo;</summary>
+    <details><summary>Reference: Visible Alpha consensus aggregate, 12-Jun vintage (NSR Exh.2) &mdash; the table NSR called &ldquo;wishful thinking?&rdquo;, now superseded by the 30-Jul vintage above</summary>
     <table>
       <tr><th></th>${VA.years.map((y,i)=>`<th>${y}${i>1?'E':''}</th>`).join('')}</tr>
       <tr><td class="co">Revenues</td>${VA.revenue_bn.map(v=>`<td>${v.toLocaleString()}</td>`).join('')}</tr>
@@ -358,18 +501,20 @@ T(2).innerHTML = `
 </div>`;
 
 mkChart('gapCapex',{type:'bar',data:{labels:VA.years,datasets:[
-  {type:'bar',label:'Consensus (Visible Alpha)',data:VA.capex_bn,backgroundColor:VA.years.map(y=>'#3987e5'+(y>2025?'80':'e6')),borderRadius:2},
-  {type:'bar',label:'NSR bottom-up (12-Jun)',data:ALT.capex_bn,backgroundColor:VA.years.map(y=>'#ec835a'+(y>2025?'99':'e6')),borderRadius:2},
+  {type:'bar',label:'Consensus (VA), 12-Jun',data:VA.years.map(y=>ai(y)<0?null:AGGR.consJun.capex_bn[ai(y)]),backgroundColor:VA.years.map(y=>'#3987e5'+(y>2025?'59':'99')),borderRadius:2},
+  {type:'bar',label:'Consensus (VA), 30-Jul',data:VA.years.map(y=>ai(y)<0?null:AGGR.consJul.capex_bn[ai(y)]),backgroundColor:VA.years.map(y=>'#3987e5'+(y>2025?'cc':'e6')),borderRadius:2},
+  {type:'bar',label:'NSR, 12-Jun',data:VA.years.map(y=>ai(y)<0?null:AGGR.nsrJun.capex_bn[ai(y)]),backgroundColor:VA.years.map(y=>'#ec835a'+(y>2025?'59':'99')),borderRadius:2},
+  {type:'bar',label:'NSR, 30-Jul',data:VA.years.map(y=>ai(y)<0?null:AGGR.nsrJul.capex_bn[ai(y)]),backgroundColor:VA.years.map(y=>'#ec835a'+(y>2025?'cc':'e6')),borderRadius:2},
   {type:'bar',label:'MS 12-Jul (top-4, total-co)',data:msOnVa(MS4),backgroundColor:VA.years.map(y=>'#d03b3b'+(y>2025?'b3':'e6')),borderRadius:2},
-  lineDS('FactSet consensus (big-4, stale)',VA.years.map(y=>fsCap(y)),'#c3c2b7',{type:'line',borderDash:[5,4],pointRadius:3})]},
+  lineDS('FactSet consensus (big-4, frozen foil)',VA.years.map(y=>fsCap(y)),'#c3c2b7',{type:'line',borderDash:[5,4],pointRadius:3})]},
   options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true, splitAfter:2025},
-  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y?.toFixed(0)}bn`}}},
+  tooltip:{callbacks:{label:ctx=>ctx.parsed.y==null?null:` ${ctx.dataset.label}: $${ctx.parsed.y.toFixed(0)}bn`}}},
   scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn'}}}}});
-mkChart('msRevBars',{type:'bar',data:{labels:['META','AMZN (cash)','GOOGL'],datasets:[
-  {label:"Prior '27",data:[MSREV.META.prior[1],MSREV.AMZN.prior[1],MSREV.GOOGL.prior27Approx],backgroundColor:'#3987e580',borderRadius:2},
-  {label:"New '27",data:[MSREV.META.now[1],MSREV.AMZN.now[1],MSREV.GOOGL.cashCapex[2]],backgroundColor:'#d03b3be6',borderRadius:2},
-  {label:"Prior '28",data:[MSREV.META.prior[2],MSREV.AMZN.prior[2],null],backgroundColor:'#3987e540',borderRadius:2},
-  {label:"New '28",data:[MSREV.META.now[2],MSREV.AMZN.now[2],MSREV.GOOGL.cashCapex[3]],backgroundColor:'#d03b3b99',borderRadius:2}]},
+mkChart('msRevBars',{type:'bar',data:{labels:MSREVCAL,datasets:[
+  {label:"Prior '27",data:MSREVCAL.map(c=>MSREV[c].prior[1]),backgroundColor:'#3987e580',borderRadius:2},
+  {label:"New '27",data:MSREVCAL.map(c=>MSREV[c].now[1]),backgroundColor:'#d03b3be6',borderRadius:2},
+  {label:"Prior '28",data:MSREVCAL.map(c=>MSREV[c].prior[2]),backgroundColor:'#3987e540',borderRadius:2},
+  {label:"New '28",data:MSREVCAL.map(c=>MSREV[c].now[2]),backgroundColor:'#d03b3b99',borderRadius:2}]},
   options:{maintainAspectRatio:false, plugins:{tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y?.toFixed(0)}bn`}}},
   scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn'}}}}});
 mkChart('c1',{type:'bar',data:{labels:YRS,datasets:[...COS.map(c=>({label:c,
@@ -402,8 +547,8 @@ mkChart('gapFcf',{type:'line',data:{labels:VA.years,datasets:[
   tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y<0?'−':''}$${Math.abs(ctx.parsed.y).toFixed(0)}bn`}}},
   scales:{x:xNoGrid, y:{...yGrid, suggestedMin:-150, title:{display:true,text:'$bn'}}}}});
 
-/* ===== TAB 3: REVISION DRIVERS ===== */
-T(3).innerHTML = `
+/* ===== TAB 4: REVISION DRIVERS ===== */
+T(4).innerHTML = `
 <h2>Why: Revision Drivers</h2><div class="pagq">Capex &asymp; GW added &times; dollars per GW &mdash; and MS just raised both terms. The math behind the +${MS.raisedTotalsPct.y27}%/+${MS.raisedTotalsPct.y28}% revision.</div>
 <div class="grid cards2">
   <div class="card" style="grid-column:1/-1">
@@ -432,25 +577,36 @@ T(3).innerHTML = `
       <tr><td class="co">Incremental GW</td><td>+${dGw[1]}</td><td>+${dGw[2]}</td><td>+${dGw[3]}</td></tr>
       <tr><td class="co">Implied $bn / incremental GW</td><td><b>${impliedPerGw[1].toFixed(0)}</b></td><td><b>${impliedPerGw[2].toFixed(0)}</b></td><td><b>${impliedPerGw[3].toFixed(0)}</b></td></tr>
     </table>
-    <div class="note">Each implied figure lands inside Exh.10&rsquo;s new-cost range of $${cgMin}&ndash;${cgMax}bn/GW. Not an identity: reported capex also carries land, non-AI spend and shells for future years, while some GW rides leases rather than capex &mdash; but the orders of magnitude reconcile: <b>~${MSGW.incrementalByYE28_gw}GW of additions at roughly $${Math.round((impliedPerGw[2]+impliedPerGw[3])/2/5)*5}bn/GW is how you get to $1.2&ndash;1.4tn a year</b>.</div>
+    <div class="note">Each implied figure lands inside Exh.10&rsquo;s new-cost range of $${cgMin}&ndash;${cgMax}bn/GW. Not an identity: reported capex also carries land, non-AI spend and shells for future years, while some GW rides leases rather than capex &mdash; but the orders of magnitude reconcile: <b>~${MSGW.incrementalByYE28_gw}GW of additions at roughly $${Math.round((impliedPerGw[2]+impliedPerGw[3])/2/5)*5}bn/GW is how you get to trillion-dollar annual capex</b>. MS Exh.10&rsquo;s $${cgMin}&ndash;${cgMax}bn/GW range and the MS ROIC note&rsquo;s $${ROIC.perGw.allIn_bn}bn/GW all-in GB300 figure independently agree on the unit cost &mdash; and on the 30-Jul numbers the aggregate has run past this June arithmetic to $${AGGR.consJul.capex_bn[ai(2027)].toLocaleString()}bn (consensus) / $${AGGR.nsrJul.capex_bn[ai(2027)].toLocaleString()}bn (NSR) in &rsquo;27.</div>
   </div>
   <div class="card">
-    <h3>Memory contract prices (QoQ) &mdash; the inflation feeding Exh.10</h3><div class="q">Scarcity pricing showing up in components first</div>
+    <h3>Memory: from chokepoint to capex driver</h3><div class="q">The 2Q26 escalation &mdash; Amazon raised CY26 capex ~$20bn <i>because memory got more expensive</i>, the first time this cycle a component price moved a hyperscaler guide</div>
+    <div class="chartbox"><canvas id="memCapex"></canvas></div>
     <table>
+      <tr><th>DRAM industry capex, $bn</th>${MEMC.years.map(y=>`<th>${y}${y>2025?'E':''}</th>`).join('')}<th>CAGR</th></tr>
+      <tr><td class="co">Before (prior NSR model)</td>${MEMC.before.capex_bn.map(v=>`<td>${v}</td>`).join('')}<td>${MEMC.before.cagrPct}%</td></tr>
+      <tr><td class="co">After (24-Jul)</td>${MEMC.after.capex_bn.map(v=>`<td><b>${v}</b></td>`).join('')}<td><b>${MEMC.after.cagrPct}%</b></td></tr>
+      <tr><td class="co">AI wafer demand (kWSPM)</td>${MEMC.after.demandAi_kwspm.map(v=>`<td>${v.toLocaleString()}</td>`).join('')}<td>${MEMC.after.demandAiCagrPct}%</td></tr>
+      <tr><td class="co">Supply deficit (% of demand)</td>${MEMC.after.deficitPctDemand.map(v=>`<td class="${v<0?'neg':''}">${v}%</td>`).join('')}<td>&ndash;</td></tr>
+    </table>
+    <div class="note">Cumulative DRAM capex exceeds <b>$${MEMC.cumulative2529_bn}bn across 2025&ndash;29, over 4x the previous five years</b>, anchored on NSR taking AI infrastructure spend to <b>$${MEMC.anchor2030_tn}tn in 2030</b>. Non-AI demand is entirely unchanged between the two vintages &mdash; 100% of the revision is AI. Supply stays in deficit through 2029. <span class="src">[${MEMC.src}]</span></div>
+    <details style="margin-top:10px"><summary>Memory contract prices, QoQ &mdash; <b>${RSRCH.memPxAsOf} vintage, not refreshed this cycle</b></summary>
+    <table style="margin-top:8px">
       <tr><th style="text-align:left">Segment</th><th>4Q25</th><th>1Q26</th><th>2Q26E</th><th>3Q26E</th></tr>
       ${RSRCH.memPx.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}
     </table>
-    <div class="note">${RSRCH.memGuideRaises} <span class="src">[Counterpoint; UBS; MS 12-Jul Exh.10]</span></div>
+    <div class="note">⚠ <b>Stale.</b> The 24-Jul NSR memory note is capacity and capex only &mdash; it carries no ASP or contract-price series and no NAND figures. These rows are still on the ${RSRCH.memPxAsOf} vintage and are due a refresh at the next memory print. ${RSRCH.memGuideRaises} <span class="src">[Counterpoint; UBS; MS 12-Jul Exh.10]</span></div>
+    </details>
   </div>
   <div class="card">
-    <h3>The GOOGL raise, decomposed &mdash; TPU math (29-Jun)</h3><div class="q">Why GOOGL &rsquo;27 capex went ~$${MSREV.GOOGL.prior27Approx}bn &rarr; $${MSREV.GOOGL.cashCapex[2].toFixed(0)}bn (${MSREV.GOOGL.pctPrinted27.split(' ')[0]})</div>
+    <h3>The GOOGL raise, decomposed &mdash; TPU math (29-Jun)</h3><div class="q">The engine behind the largest capex raise of the group. Post-2Q26 MS took &rsquo;27 further still, to $${MSREV.GOOGL.now[1].toFixed(0)}bn (+${MSREV.GOOGL.pctPrinted[1]}%) &mdash; and cut the price target $${VAL.ptsPrior.GOOGL}&rarr;$${VAL.pts.GOOGL} anyway.</div>
     <div class="mathchain">
       AVGO ships <b>~${TPU.avgoShip28_gw}GW</b> of compute in &rsquo;28, ~${TPU.avgoTpu28_gw}GW of it TPU<span class="op">&rarr;</span>GOOGL keeps ~${TPU.googlKeepPct}% (~${TPU.avgoTpu28_gw-TPU.merchant28_gw}GW) internal, sells <b>~${TPU.merchant28_gw}GW as 1P merchant TPU</b><span class="op">&rarr;</span>at ~$${TPU.revPerGw_bn}bn revenue/GW that is <b>$${TPU.tpuRev_bn.y27}bn (&rsquo;27) / $${TPU.tpuRev_bn.y28}bn (&rsquo;28)</b> of TPU sales at ~${TPU.grossMarginPct}% GM (rack ASPs: v8 $${TPU.rackAsp_mn.v8}mn, v9 $${TPU.rackAsp_mn.v9}mn)<span class="op">+</span>MediaTek adds ${TPU.mediatekAdds_gw.y27}/${TPU.mediatekAdds_gw.y28}GW of cheaper TPU in &rsquo;27/&rsquo;28<span class="op">&rarr;</span>GOOGL adds <b>~${TPU.adds28.total_gw}GW in &rsquo;28</b> (~${TPU.adds28.tpu_gw}GW TPU + ~${TPU.adds28.nvda_gw}GW NVDA GPU)<span class="op">&rarr;</span>core Cloud monetizes at ${TPU.coreMonetizationPerWatt}<span class="op">&rarr;</span>Google Cloud &rsquo;28: <b>$${TPU.cloud28_bn.total}bn revenue</b> ($${TPU.cloud28_bn.core}bn core + $${TPU.cloud28_bn.tpu}bn TPU), <b>$${TPU.cloud28_bn.ebit}bn EBIT</b> (~45% of company EBIT).
     </div>
-    <div class="note">The bill: capex $${MSREV.GOOGL.cashCapex.map(v=>v.toFixed(0)).join(' → ')}bn (&rsquo;25&rarr;&rsquo;28); depreciation $${TPU.depreciation_bn.y25}bn &rarr; $${TPU.depreciation_bn.y28}bn (+${TPU.depreciation_bn.cagrPct}% CAGR); EPS still compounds to $${TPU.eps.vals[2].toFixed(2)} by &rsquo;28. Offsets: ${TPU.leases}. <span class="src">[${TPU.src}]</span></div>
+    <div class="note">The bill, marked to the 23-Jul model: capex $${ISI.cos.GOOGL.capex_bn[ii(2025)].toFixed(0)} (&rsquo;25A) &rarr; $${MSREV.GOOGL.now.map(v=>v.toFixed(0)).join(' → ')}bn (&rsquo;26&ndash;&rsquo;28E); depreciation $${ACC.daRamp.cos.GOOGL.da_bn[0].toFixed(0)}bn &rarr; $${ACC.daRamp.cos.GOOGL.da_bn[3].toFixed(0)}bn (+${ACC.daRamp.cos.GOOGL.cagrPct}% CAGR &mdash; steeper than the 29-Jun estimate of +${TPU.depreciation_bn.cagrPct}%). FCF turns negative in &rsquo;27 and MS now models $80bn of new debt raised through end-&rsquo;27. Offsets: ${TPU.leases}. <span class="src">[${TPU.src}; MS 23-Jul-26]</span></div>
   </div>
   <div class="card">
-    <h3>The META revenue math &mdash; API per 100MW (12-Jul)</h3><div class="q">Why MS funds a +${MSREV.META.pctPrinted[1]}% capex raise with $40bn of debt and stays top pick</div>
+    <h3>The META revenue math &mdash; API per 100MW (12-Jul)</h3><div class="q">Why MS funds $${MSREV.META.now[1].toFixed(0)}bn of &rsquo;27 capex with $40bn of debt and keeps META as top pick. Note MS did <b>not</b> revise META&rsquo;s capex at 2Q26 &mdash; it was already at the top of the guided range, so this June math still stands.</div>
     <div class="mathchain">
       <b>100 MW</b> of GB300 allocated to the API<span class="op">&rarr;</span><b>${AIREV.META.bridge.racks} racks</b><span class="op">&rarr;</span><b>${AIREV.META.bridge.gpus.toLocaleString()} GPUs</b><span class="op">&rarr;</span><b>${AIREV.META.bridge.tokens_tn.toLocaleString()}tn tokens/yr</b><span class="op">&rarr;</span>at Muse Spark pricing ($1.25 in / $4.25 out per 1M tokens, 30&ndash;85% below peers)<span class="op">&rarr;</span><b>$${(AIREV.META.bridge.rev_mn/1000).toFixed(1)}bn revenue</b> at ${AIREV.META.bridge.gmPct}% GM<span class="op">&rarr;</span><b>+$${AIREV.META.per100MW.eps} of &rsquo;28 EPS per 100MW</b>.
     </div>
@@ -475,65 +631,187 @@ mkChart('msCostGw',{type:'bar',data:{labels:MSCG.rows.map(r=>r[0]),datasets:[
     label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.x}bn/GW`,
     footer:items=>{const r=MSCG.rows[items[0].dataIndex]; return `Printed Δ: +${r[3]}%`;}}}},
   scales:{x:{...yGrid, title:{display:true,text:'$bn per GW'}}, y:{...xNoGrid}}}});
+mkChart('memCapex',{type:'bar',data:{labels:MEMC.years,datasets:[
+  {label:'DRAM capex — before',data:MEMC.before.capex_bn,backgroundColor:'#89878180',borderRadius:2},
+  {label:'DRAM capex — after (24-Jul)',data:MEMC.after.capex_bn,backgroundColor:'#d03b3be6',borderRadius:2}]},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true, splitAfter:2025},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y}bn`}}},
+  scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn'}}}}});
 
-/* ===== TAB 4: COMPANIES (MS COVERAGE) ===== */
-T(4).innerHTML = `
-<h2>Companies (MS Coverage)</h2><div class="pagq">Capex path, compute, FCF, funding and the AI-revenue angle for the five names MS tracks &mdash; plus who is NOT in the number.</div>
+/* ===== TAB 5: ACCOUNTING & DEPRECIATION (NEW) ===== */
+const REPLCOS=['MSFT','GOOGL','META','AMZN'];
+T(5).innerHTML = `
+<h2>Accounting &amp; Depreciation &mdash; why headline capex now lies</h2><div class="pagq">${ACC.headline}</div>
+<div class="banner" style="border-left-color:var(--critical)"><b>Comparability warning.</b> ${ACC.warning}</div>
+<div class="grid kpis">
+  <div class="tile"><div class="lab">MSFT useful life</div><div class="val">${ACC.usefulLife.from} &rarr; ${ACC.usefulLife.to} yrs</div><div class="cx">${ACC.usefulLife.asset}. Extending the life moves finance leases to operating leases &mdash; out of capex, into COGS</div><span class="chip critical">The mechanism</span></div>
+  <div class="tile"><div class="lab">CY26 guide, optical cut</div><div class="val">&minus;$${ACC.msftBridge.delta_bn}bn</div><div class="cx">$${ACC.msftBridge.guideOld_bn}bn &rarr; $${ACC.msftBridge.guideNew_bn}bn reported, ~$${ACC.msftBridge.annualized_bn}bn annualized &mdash; with <b>zero</b> change in economic investment or capacity delivered</div><span class="chip critical">Not a spending cut</span></div>
+  <div class="tile"><div class="lab">Broker cuts, accounting-driven</div><div class="val">&minus;12% / &minus;18%</div><div class="cx">MS cut FY27&ndash;29 ${MSREV.MSFT.pctPrinted.join('% / ')}%; UBS cut FY27 $${ACC.msftBridge.ubsFy27.prior_bn}bn &rarr; $${ACC.msftBridge.ubsFy27.now_bn}bn (&minus;$${ACC.msftBridge.ubsFy27.delta_bn}bn)</div><span class="chip warn">Both explicitly non-economic</span></div>
+  <div class="tile"><div class="lab">MSFT lease obligations</div><div class="val">$${ACC.msftBridge.leaseObligations.total_bn[4]}bn</div><div class="cx">From $${ACC.msftBridge.leaseObligations.total_bn[0]}bn four quarters earlier &mdash; <b>+$${(ACC.msftBridge.leaseObligations.total_bn[4]-ACC.msftBridge.leaseObligations.total_bn[3]).toFixed(0)}bn in the Jun quarter alone</b>. The commitment moved off the capex line, not away</div><span class="chip critical">Where it went</span></div>
+</div>
+<div class="grid cards2" style="margin-top:14px">
+  <div class="card" style="grid-column:1/-1">
+    <h3>What the analysts actually said</h3><div class="q">Both houses that cut Microsoft capex went out of their way to say it was not a cut</div>
+    <table>
+      ${ACC.quotes.map(q=>`<tr><td class="co" style="width:16%">${q.who}</td><td style="text-align:left">&ldquo;${q.text}&rdquo;</td></tr>`).join('')}
+    </table>
+    <div class="note">${ACC.msftBridge.impliedOldMethod} <span class="src">[${ACC.src}]</span></div>
+  </div>
+  <div class="card">
+    <h3>MSFT all-in capex, fiscal June ($bn) &mdash; UBS</h3><div class="q">Cash purchases of PP&amp;E plus property acquired under capital leases. Watch the lease component collapse in FY27E as the reclass takes hold.</div>
+    <div class="chartbox"><canvas id="accMsft"></canvas></div>
+    <table>
+      <tr><th>$bn</th>${ACC.msftBridge.ubsAllIn.years.map(y=>`<th>${y}</th>`).join('')}</tr>
+      <tr><td class="co">Cash capex</td>${ACC.msftBridge.ubsAllIn.cash_bn.map(v=>`<td>${v.toFixed(0)}</td>`).join('')}</tr>
+      <tr><td class="co">Under capital leases</td>${ACC.msftBridge.ubsAllIn.leases_bn.map(v=>`<td>${v.toFixed(0)}</td>`).join('')}</tr>
+      <tr><td class="co">All-in</td>${ACC.msftBridge.ubsAllIn.allIn_bn.map(v=>`<td><b>${v.toFixed(0)}</b></td>`).join('')}</tr>
+    </table>
+    <div class="note">The lease line runs $${ACC.msftBridge.ubsAllIn.leases_bn[4].toFixed(0)}bn in FY26A and then drops to $${ACC.msftBridge.ubsAllIn.leases_bn[5].toFixed(0)}bn in FY27E &mdash; that fall <i>is</i> the reclassification, not a change in what Microsoft is building. UBS notes investors are likely to gross FY27 back up to ~$250bn on the old method.</div>
+  </div>
+  <div class="card">
+    <h3>Total lease obligations ($bn) &mdash; where the commitment went</h3><div class="q">MSFT, by fiscal quarter. The capex line fell; this one did the opposite.</div>
+    <div class="chartbox"><canvas id="accLease"></canvas></div>
+    <div class="note">${RSRCH.shadowCapex.note}</div>
+  </div>
+  <div class="card" style="grid-column:1/-1">
+    <h3>The depreciation wave ($bn)</h3><div class="q">2025&ndash;26 capex depreciates through 2027&ndash;29 regardless of what happens next. This is the bill arriving in the P&amp;L &mdash; and the reason two price targets were cut in the same notes that raised capex.</div>
+    <div class="chartbox tall"><canvas id="accDa"></canvas></div>
+    <table>
+      <tr><th>$bn</th>${ACC.daRamp.years.map(y=>`<th>${y}</th>`).join('')}<th>&rsquo;25&ndash;28 CAGR</th><th style="text-align:left">Basis</th></tr>
+      ${Object.keys(ACC.daRamp.cos).map(c=>{const o=ACC.daRamp.cos[c];
+        return `<tr><td class="co"><span class="swatch" style="background:${C[c]}"></span>${c}</td>${o.da_bn.map(v=>`<td>${v==null?'&ndash;':v.toFixed(1)}</td>`).join('')}<td><b>+${o.cagrPct}%</b></td><td style="text-align:left">${o.basis}</td></tr>`;}).join('')}
+    </table>
+    <div class="note">${ACC.daRamp.note}</div>
+  </div>
+  <div class="card" style="grid-column:1/-1">
+    <h3>Can they absorb it? The replatforming test</h3><div class="q">${REPL.thesis}</div>
+    <div class="chartbox"><canvas id="replChart"></canvas></div>
+    <table>
+      <tr><th style="text-align:left">2026E, YoY %</th><th>Revenues</th><th>D&amp;A</th><th>Cash cost &amp; SBC</th><th>Operating income</th><th>Revenue &minus; cash-cost gap</th><th>Verdict</th></tr>
+      ${REPLCOS.map(c=>{const r=REPL.cos[c].rows, last=5, gap=r[0][last]-r[3][last];
+        return `<tr><td class="co" style="text-align:left"><span class="swatch" style="background:${C[c]}"></span>${c}</td><td>+${r[0][last]}%</td><td>+${r[2][last]}%</td><td>+${r[3][last]}%</td><td>+${r[4][last]}%</td><td class="${gap>0?'pos':'neg'}"><b>${gap>0?'+':'−'}${Math.abs(gap)}pts</b></td><td><span class="chip ${REPL.cos[c].verdict}">${REPL.cos[c].verdict==='critical'?'Overspending':'Room to absorb'}</span></td></tr>`;}).join('')}
+    </table>
+    <details style="margin-top:10px"><summary>Full quarterly detail &mdash; ${REPL.periods.join(' · ')}</summary>
+      ${REPLCOS.map(c=>`<table style="margin-top:10px">
+        <tr><th style="text-align:left">${c}</th>${REPL.periods.map(p=>`<th>${p}</th>`).join('')}</tr>
+        ${REPL.lines.map((ln,li)=>`<tr><td style="text-align:left"${li===2||li===3?' class="co"':''}>${ln}</td>${REPL.cos[c].rows[li].map(v=>`<td>${v}%</td>`).join('')}</tr>`).join('')}
+        <tr><td colspan="${REPL.periods.length+1}" style="text-align:left;color:var(--muted)">${REPL.cos[c].take}</td></tr>
+      </table>`).join('')}
+    </details>
+    <div class="note"><b>The test:</b> D&amp;A can grow 50%+ without hurting margins <i>if</i> cash costs grow slower than revenue &mdash; that gap is the room available. MSFT (+10pts), AMZN (+4pts) and GOOGL (+5pts) all have it. META is the exception at &minus;9pts, and it is the only one of the four without a backlog, a cloud segment or a 2027 capex guide to point at. Perimeter: ${REPL.perimeter} <span class="src">[${REPL.src}]</span></div>
+  </div>
+  <div class="card" style="grid-column:1/-1">
+    <h3>Which capex number am I looking at?</h3><div class="q">The reference table this dashboard now requires. Every capex figure elsewhere carries one of these bases.</div>
+    <table>
+      <tr><th style="text-align:left">Source</th><th style="text-align:left">Basis</th><th style="text-align:left">Latest</th><th style="text-align:left">Why it matters</th></tr>
+      ${ACC.basisTable.map(r=>`<tr><td class="co">${r[0]}</td><td style="text-align:left">${r[1]}</td><td style="text-align:left">${r[2]}</td><td style="text-align:left">${r[3]}</td></tr>`).join('')}
+    </table>
+    <div class="note">Cross-house illustration: Evercore ISI models MSFT CY26 at $${ISI.cos.MSFT.capex_bn[ii(2026)].toFixed(0)}bn while Microsoft&rsquo;s own guide is $${ACC.msftBridge.guideNew_bn}&ndash;${ACC.msftBridge.guideOld_bn}bn &mdash; consistent with ISI using cash capex while the guide is all-in. Neither is wrong; they are different measurements. <span class="src">[${ACC.src}; ${ISI.src}]</span></div>
+  </div>
+</div>`;
+
+mkChart('accMsft',{type:'bar',data:{labels:ACC.msftBridge.ubsAllIn.years,datasets:[
+  {label:'Cash capex',data:ACC.msftBridge.ubsAllIn.cash_bn,backgroundColor:'#199e70e6',stack:'s',borderRadius:2},
+  {label:'Acquired under capital leases',data:ACC.msftBridge.ubsAllIn.leases_bn,backgroundColor:'#fab219cc',stack:'s',borderRadius:2}]},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true, splitAfter:'FY26A'},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.parsed.y.toFixed(1)}bn`,
+    footer:items=>{const i=items[0].dataIndex; return `All-in: $${ACC.msftBridge.ubsAllIn.allIn_bn[i].toFixed(1)}bn`;}}}},
+  scales:{x:{...xNoGrid,stacked:true}, y:{...yGrid,stacked:true,title:{display:true,text:'$bn'}}}}});
+mkChart('accLease',{type:'bar',data:{labels:ACC.msftBridge.leaseObligations.labels,datasets:[
+  {label:'MSFT total lease obligations',data:ACC.msftBridge.leaseObligations.total_bn,
+   backgroundColor:ACC.msftBridge.leaseObligations.total_bn.map((v,i)=>i===4?'#d03b3be6':'#3987e5cc'),borderRadius:2}]},
+  options:{maintainAspectRatio:false, plugins:{legend:{display:false},
+  tooltip:{callbacks:{label:ctx=>` $${ctx.parsed.y.toFixed(1)}bn`}}},
+  scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn'}}}}});
+mkChart('accDa',{type:'line',data:{labels:ACC.daRamp.years,datasets:Object.keys(ACC.daRamp.cos).map(c=>
+  lineDS(c+(c==='MSFT'?' (fiscal Jun)':''),ACC.daRamp.cos[c].da_bn,C[c],{pointRadius:3,borderDash:c==='MSFT'?[5,4]:undefined}))},
+  options:{maintainAspectRatio:false, plugins:{consensusBand:{enabled:true, splitAfter:'2025A'},
+  tooltip:{callbacks:{label:ctx=>ctx.parsed.y==null?null:` ${ctx.dataset.label}: $${ctx.parsed.y.toFixed(1)}bn`}}},
+  scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn'}}}}});
+mkChart('replChart',{type:'bar',data:{labels:REPLCOS,datasets:[
+  {label:'2026E revenue growth',data:REPLCOS.map(c=>REPL.cos[c].rows[0][5]),backgroundColor:'#199e70e6',borderRadius:2},
+  {label:'2026E cash cost & SBC growth',data:REPLCOS.map(c=>REPL.cos[c].rows[3][5]),backgroundColor:'#d03b3bcc',borderRadius:2},
+  {label:'2026E D&A growth',data:REPLCOS.map(c=>REPL.cos[c].rows[2][5]),backgroundColor:'#fab21999',borderRadius:2}]},
+  options:{maintainAspectRatio:false, plugins:{
+  title:{display:true,text:'Where the green bar clears the red bar, there is room for the depreciation wave',color:'#c3c2b7',font:{size:11.5},align:'start'},
+  tooltip:{callbacks:{label:ctx=>` ${ctx.dataset.label}: +${ctx.parsed.y}%`}}},
+  scales:{x:xNoGrid, y:{...yGrid, ticks:{callback:v=>'+'+v+'%'}}}}});
+
+/* ===== TAB 6: COMPANIES ===== */
+T(6).innerHTML = `
+<h2>Companies</h2><div class="pagq">Capex path, compute, FCF, funding and the AI-revenue angle, refreshed to the post-2Q26 notes &mdash; plus the unit economics that answer whether any of it earns a return.</div>
 <div class="card">
-  <h3>MS price targets (12-Jul-26)</h3>
+  <h3>Price targets, post-2Q26 (${VAL.vintage})</h3><div class="q">${VAL.note}</div>
   <table>
     <tr><th style="text-align:left">Company</th><th style="text-align:left">PT</th><th style="text-align:left">Basis</th></tr>
     ${VAL.detail.map(r=>`<tr><td class="co">${r[0]}${r[0]===VAL.topPick?' <span class="chip good">Top pick</span>':''}</td><td style="text-align:left">${r[1]}</td><td style="text-align:left">${r[2]}</td></tr>`).join('')}
   </table>
-  <div class="note"><span class="src">[${VAL.src}]</span></div>
+  <table style="margin-top:10px">
+    <tr><th style="text-align:left">Other houses</th><th style="text-align:left">Broker</th><th style="text-align:left">Rating / PT</th><th style="text-align:left">Note</th></tr>
+    ${VAL.otherHouses.map(r=>`<tr><td class="co">${r[0]}</td><td style="text-align:left">${r[1]}</td><td style="text-align:left">${r[2]}</td><td style="text-align:left">${r[3]}</td></tr>`).join('')}
+  </table>
+  <div class="note">Three houses carry three different Microsoft targets ($${VAL.pts.MSFT} MS / $525 UBS / $600 NSR) on three different capex bases &mdash; attribute every figure. <span class="src">[${VAL.src}]</span></div>
+</div>
+<div class="card" style="margin-top:14px">
+  <h3>The ROI answer &mdash; unit economics per GW of GB300</h3><div class="q">MS standardizes every deployment to one gigawatt at <b>$${ROIC.perGw.allIn_bn}bn all-in</b>: $${ROIC.perGw.itCapex_bn}bn of IT capex on a ${ROIC.perGw.itLifeYrs}-year life plus $${ROIC.perGw.nonItCapex_bn}bn of non-IT on ${ROIC.perGw.nonItLifeYrs} years &mdash; ${ROIC.perGw.chips.toLocaleString()} chips, ~$${ROIC.perGw.rackCost_mn}mn per rack, ~$${ROIC.perGw.depreciationPerYr_bn}bn a year of depreciation.</div>
+  <div class="chartbox"><canvas id="roicChart"></canvas></div>
+  <table>
+    <tr><th style="text-align:left">Deployment path</th><th>Revenue / GW</th><th>Inc. EBIT margin</th><th>NOPAT / GW</th><th>ROIC</th><th style="text-align:left">Key assumptions</th></tr>
+    ${ROIC.paths.map(p=>`<tr><td class="co" style="text-align:left">${p[0]}</td><td>$${p[1]}bn</td><td>~${p[2]}%</td><td>$${p[3]}bn</td><td><b class="${p[4]>=40?'pos':''}">~${p[4]}%</b></td><td style="text-align:left">${p[5]}</td></tr>`).join('')}
+  </table>
+  <div class="note">${ROIC.read} <b>Sensitivity:</b> ${ROIC.sensitivity} <span class="src">[${ROIC.src}]</span></div>
 </div>
 <div class="grid cards2">
   <div class="card">
     <h3>GOOGL <span class="chip neutral" style="margin-left:6px">The TPU flywheel</span></h3>
     <div class="q">MS 29-Jun deep dive + 12-Jul Exh.1 &middot; PT $${VAL.pts.GOOGL}</div>
     <table>
-      <tr><td style="text-align:left">Capex &rsquo;25&rarr;&rsquo;28</td><td style="text-align:left">$${MS.cos.GOOGL.join(' → ')}bn &mdash; &rsquo;27 raised ${MSREV.GOOGL.pctPrinted27.split(' ')[0]} (~$${MSREV.GOOGL.prior27Approx}&rarr;$${MSREV.GOOGL.cashCapex[2].toFixed(0)}bn)</td></tr>
+      <tr><td style="text-align:left">Capex &rsquo;26&rarr;&rsquo;28 <span class="chip warn">23-Jul</span></td><td style="text-align:left"><b>$${MSREV.GOOGL.now.map(v=>v.toFixed(0)).join(' → ')}bn</b> &mdash; raised +${MSREV.GOOGL.pctPrinted.join('%/+')}%. Company guide lifted to $195&ndash;205bn for &rsquo;26, second straight quarter</td></tr>
+      <tr><td style="text-align:left">2Q26 print</td><td style="text-align:left">Capex $44.9bn (8% above MS); Cloud $24.8bn <b>+82%</b> with a $514bn backlog (+$52bn QoQ); supply constrained through 2026</td></tr>
       <tr><td style="text-align:left">Compute</td><td style="text-align:left">${MSGW.cos.GOOGL[0]} &rarr; ${MSGW.cos.GOOGL[3]} GW &mdash; adds the most capacity of the group (9/11 GW in &rsquo;27/&rsquo;28)</td></tr>
       <tr><td style="text-align:left">FCF &rsquo;26/&rsquo;27/&rsquo;28</td><td style="text-align:left">${MSFCF.GOOGL.now.map(v=>signed(v)).join(' / ')} &mdash; negative in &rsquo;27</td></tr>
       <tr><td style="text-align:left">New revenue</td><td style="text-align:left">1P TPU sales $${TPU.tpuRev_bn.y27}/$${TPU.tpuRev_bn.y28}bn (&rsquo;27/&rsquo;28); Cloud &rsquo;28 $${TPU.cloud28_bn.total}bn rev, $${TPU.cloud28_bn.ebit}bn EBIT</td></tr>
       <tr><td style="text-align:left">EPS / D&amp;A</td><td style="text-align:left">EPS $${TPU.eps.vals.join(' / $')} (&rsquo;26&ndash;28); depreciation $${TPU.depreciation_bn.y25}&rarr;$${TPU.depreciation_bn.y28}bn (+${TPU.depreciation_bn.cagrPct}% CAGR)</td></tr>
     </table>
-    <div class="note">The raise is a business-model change, not just a bigger bill: GOOGL becomes a merchant silicon vendor at ~$${TPU.revPerGw_bn}bn/GW while staying compute-constrained internally. Key risk MS flags: that constraint itself. <span class="src">[MS 29-Jun]</span></div>
+    <div class="note">The raise is a business-model change, not just a bigger bill: GOOGL becomes a merchant silicon vendor at ~$${TPU.revPerGw_bn}bn/GW while staying compute-constrained internally. <b>But the 23-Jul note raised capex ${MSREV.GOOGL.pctPrinted[1]}% and cut the PT $${VAL.ptsPrior.GOOGL}&rarr;$${VAL.pts.GOOGL}</b> &mdash; depreciation compounding +${ACC.daRamp.cos.GOOGL.cagrPct}% a year to $${ACC.daRamp.cos.GOOGL.da_bn[3].toFixed(0)}bn outruns the Cloud beat, and FCF prints &minus;$68.0bn in &rsquo;27. The cleanest single illustration of the new regime. <span class="src">[MS 29-Jun; MS 23-Jul]</span></div>
   </div>
   <div class="card">
     <h3>META <span class="chip good" style="margin-left:6px">MS top pick</span></h3>
     <div class="q">12-Jul Exh.5&ndash;8, 11&ndash;12, 19&ndash;21 &middot; PT $${VAL.pts.META}</div>
     <table>
-      <tr><td style="text-align:left">Capex &rsquo;25&rarr;&rsquo;28</td><td style="text-align:left">$${MS.cos.META.join(' → ')}bn &mdash; &rsquo;27/&rsquo;28 raised +${MSREV.META.pctPrinted[1]}%/+${MSREV.META.pctPrinted[2]}% (+$${revD('META',1).toFixed(0)}/$${revD('META',2).toFixed(0)}bn)</td></tr>
+      <tr><td style="text-align:left">Capex &rsquo;26&rarr;&rsquo;28 <span class="chip warn">30-Jul</span></td><td style="text-align:left">$${MSREV.META.now.map(v=>v.toFixed(0)).join(' → ')}bn incl. finance-lease principal &mdash; <b>unchanged, 0%/0%/0%</b>. The only one of the four MS did not move</td></tr>
+      <tr><td style="text-align:left">2Q26 print</td><td style="text-align:left">Capex $31.1bn; guide narrowed $125&ndash;145bn &rarr; $130&ndash;145bn (floor only); <b>no 2027 guide given</b>; revenue $60.8bn</td></tr>
       <tr><td style="text-align:left">Compute</td><td style="text-align:left">${MSGW.cos.META[0]} &rarr; ${MSGW.cos.META[3]} GW &mdash; 55%/90% of &rsquo;26/&rsquo;27 additions first-party</td></tr>
       <tr><td style="text-align:left">FCF &rsquo;27/&rsquo;28</td><td style="text-align:left">${MSFCF.META.prior.map(v=>signed(v)).join(' / ')} prior &rarr; <b>${MSFCF.META.now.map(v=>signed(v)).join(' / ')}</b> new</td></tr>
       <tr><td style="text-align:left">Funding</td><td style="text-align:left">+$${MSFCF.META.newIssues_bn.join('/$')}bn debt &rsquo;26&ndash;28; LT debt &rarr; $${MSFCF.META.ltDebtPath_bn[2]}bn</td></tr>
       <tr><td style="text-align:left">Upside</td><td style="text-align:left">${AIREV.META.callOptions}</td></tr>
     </table>
-    <div class="note">${MSREV.META.note}. The bet: ~$${AIREV.META.per100MW.rev_bn}bn of revenue and +$${AIREV.META.per100MW.eps} of EPS per 100MW pointed at the API &mdash; against a gross margin walking down as D&amp;A surges. <span class="src">[MS 12-Jul]</span></div>
+    <div class="note">${MSREV.META.note}. The bet: ~$${AIREV.META.per100MW.rev_bn}bn of revenue and +$${AIREV.META.per100MW.eps} of EPS per 100MW pointed at the API &mdash; against a gross margin walking down as D&amp;A surges to $${ACC.daRamp.cos.META.da_bn[3].toFixed(0)}bn by &rsquo;28 (+${ACC.daRamp.cos.META.cagrPct}% CAGR). <b>The tension:</b> MS holds META as top pick at $${VAL.pts.META} while NSR calls it the only one of the four overspending &mdash; revenue +${REPL.cos.META.rows[0][5]}% against cash costs +${REPL.cos.META.rows[3][5]}%, the only negative gap in the group, with no backlog and no 2027 guide to underwrite it. <span class="src">[MS 12-Jul; MS 30-Jul; NSR 31-Jul]</span></div>
   </div>
   <div class="card">
     <h3>AMZN <span class="chip neutral" style="margin-left:6px">Biggest compute, biggest debt</span></h3>
     <div class="q">12-Jul Exh.13&ndash;18 &middot; PT $${VAL.pts.AMZN}</div>
     <table>
-      <tr><td style="text-align:left">Capex &rsquo;25&rarr;&rsquo;28</td><td style="text-align:left">$${MS.cos.AMZN.join(' → ')}bn (incl. leases) &mdash; cash capex raised +${MSREV.AMZN.pctPrinted[1]}%/+${MSREV.AMZN.pctPrinted[2]}% (&rsquo;27/&rsquo;28)</td></tr>
+      <tr><td style="text-align:left">Capex &rsquo;26&rarr;&rsquo;28 <span class="chip warn">31-Jul</span></td><td style="text-align:left"><b>$${MSREV.AMZN.now.map(v=>v.toFixed(0)).join(' → ')}bn</b> cash &mdash; raised +${MSREV.AMZN.pctPrinted.join('%/+')}%. Company guide ~$200bn &rarr; ~$220bn, <b>raised on memory cost</b></td></tr>
+      <tr><td style="text-align:left">2Q26 print</td><td style="text-align:left">Capex $53.1bn; <b>AWS +36.8%</b> (from +28.4%), EBIT $16.6bn at a 56.9% incremental margin; AI ARR $25bn (+67% QoQ) = 15% of AWS; backlog $496bn (+$132bn QoQ)</td></tr>
       <tr><td style="text-align:left">Compute</td><td style="text-align:left">${MSGW.cos.AMZN[0]} &rarr; ${MSGW.cos.AMZN[3]} GW &mdash; the most available compute in &rsquo;28</td></tr>
       <tr><td style="text-align:left">FCF &rsquo;27/&rsquo;28</td><td style="text-align:left">${MSFCF.AMZN.prior.map(v=>signed(v)).join(' / ')} prior &rarr; <b>${MSFCF.AMZN.now.map(v=>signed(v)).join(' / ')}</b> new</td></tr>
       <tr><td style="text-align:left">Funding</td><td style="text-align:left">LT debt $${MSFCF.AMZN.ltDebt25_bn}bn (&rsquo;25) &rarr; $${MSFCF.AMZN.ltDebt2728_bn}bn (&rsquo;27&ndash;28); +$${MSFCF.AMZN.newDebt27_bn}bn issued in &rsquo;27</td></tr>
       <tr><td style="text-align:left">AWS</td><td style="text-align:left">+${AIREV.AMZN.awsGrowthPct.y26}%/+${AIREV.AMZN.awsGrowthPct.y27}% growth &rsquo;26/&rsquo;27; ${AIREV.AMZN.backlog}</td></tr>
     </table>
-    <div class="note">${AIREV.AMZN.perWatt} &mdash; MS&rsquo;s point: the AWS guide is <i>conservative</i> against the capacity being built, which is why the stock carries the largest PT upside of the group. ${MSREV.AMZN.note}. <span class="src">[MS 12-Jul]</span></div>
+    <div class="note">${MSREV.AMZN.note}. The 2Q print validated the &ldquo;conservative guide&rdquo; framing hard &mdash; an 840bp AWS acceleration against a June assumption of ~34%. <b>But read the guide raise carefully:</b> the extra ~$20bn buys no extra capacity, it pays for memory, and AMZN still says it will be short of capacity in &rsquo;26 <i>and</i> &rsquo;27. <span class="src">[MS 12-Jul; MS 31-Jul]</span></div>
   </div>
   <div class="card">
-    <h3>MSFT <span class="chip neutral" style="margin-left:6px">The quiet one</span></h3>
-    <div class="q">12-Jul Exh.1 + risk-reward &middot; PT $${VAL.pts.MSFT}</div>
+    <h3>MSFT <span class="chip warn" style="margin-left:6px">The accounting one</span></h3>
+    <div class="q">MS 30-Jul Exh.1 · UBS 30-Jul · NSR 4FQ26 &middot; PT $${VAL.pts.MSFT} (cut from $${VAL.ptsPrior.MSFT})</div>
     <table>
-      <tr><td style="text-align:left">Capex &rsquo;25&rarr;&rsquo;28</td><td style="text-align:left">$${MS.cos.MSFT.join(' → ')}bn &mdash; ${MS.notes.MSFT.toLowerCase()}</td></tr>
-      <tr><td style="text-align:left">Compute</td><td style="text-align:left">${MSGW.cos.MSFT[0]} &rarr; ${MSGW.cos.MSFT[3]} GW (fiscal years)</td></tr>
-      <tr><td style="text-align:left">FCF</td><td style="text-align:left">${MSFCF.MSFT.note}</td></tr>
-      <tr><td style="text-align:left">Funding</td><td style="text-align:left">Nothing announced; debut IG issuance expected C2H26 (JPM); &ldquo;the last domino&rdquo; on the equity-raise watch</td></tr>
+      <tr><td style="text-align:left">Capex FY27&ndash;29 <span class="chip warn">fiscal Jun</span></td><td style="text-align:left">$${MSREV.MSFT.prior.map(v=>v.toFixed(0)).join('/')}bn &rarr; <b>$${MSREV.MSFT.now.map(v=>v.toFixed(0)).join('/')}bn</b> (${MSREV.MSFT.pctPrinted.join('%/')}%) &mdash; the only cut in the group, and entirely accounting</td></tr>
+      <tr><td style="text-align:left">CY26 guide</td><td style="text-align:left">$${ACC.msftBridge.guideOld_bn}bn <b>reaffirmed</b>, reported as $${ACC.msftBridge.guideNew_bn}bn after the ${ACC.usefulLife.from}&rarr;${ACC.usefulLife.to}yr useful-life change. MS: &ldquo;not lower economic investment&rdquo;</td></tr>
+      <tr><td style="text-align:left">2Q26 print</td><td style="text-align:left">Capex $41.0bn all-in / $35.8bn cash; <b>Azure +43% cc</b> vs a 39&ndash;40% guide, 1FQ27 guided +45%; RPO $678bn (+84% YoY)</td></tr>
+      <tr><td style="text-align:left">Capacity</td><td style="text-align:left">1 GW added in the Jun quarter &mdash; third straight 1 GW quarter, ~3 GW in nine months (UBS: ~$30bn+ of revenue capacity)</td></tr>
+      <tr><td style="text-align:left">Funding</td><td style="text-align:left">Still no IG debut, and FY27 FCF guided <b>positive</b> &mdash; but total lease obligations went $${ACC.msftBridge.leaseObligations.total_bn[0]}bn &rarr; <b>$${ACC.msftBridge.leaseObligations.total_bn[4]}bn</b> in four quarters</td></tr>
     </table>
-    <div class="note">The only major without published revision math or an FCF path in the new note &mdash; a $${MS.cos.MSFT[mi(2028)]}bn CY28 capex number with the least-documented funding plan is itself a signal to watch (L7). <span class="src">[MS 12-Jul; JPM]</span></div>
+    <div class="note">The &ldquo;last domino&rdquo; thesis has weakened: MSFT is signalling it can self-fund. What replaced it is a harder problem &mdash; the company that reports the lowest headline capex growth in the group is also the one whose off-balance-sheet commitments grew fastest, and it is the first this cycle to move a headline capex number with an accounting choice. See <a href="#tab5" onclick="activate(5)">Accounting &amp; Depreciation</a>. <span class="src">[MS/UBS/NSR 30-Jul]</span></div>
   </div>
   <div class="card">
     <h3>SPCX <span class="chip warn" style="margin-left:6px">First inclusion</span></h3>
@@ -546,16 +824,33 @@ T(4).innerHTML = `
     <div class="note">Including SPCX moves the &rsquo;28 headline from $${MS4[mi(2028)].toLocaleString()}bn (top-4) to $${MS.total5_bn[mi(2028)].toLocaleString()}bn &mdash; always shown as a labeled add-on here to protect comparability with the NSR/VA/FactSet top-4 series. <span class="src">[MS 12-Jul Exh.4]</span></div>
   </div>
   <div class="card">
-    <h3>Not in the MS number <span class="chip neutral" style="margin-left:6px">Coverage note</span></h3>
-    <div class="q">Oracle &amp; CoreWeave are not covered in the 12-Jul report</div>
-    <p style="color:var(--ink2);font-size:13px;margin-top:6px">The $1.4tn is <b>five companies only</b>. Oracle (OCI buildout, $261bn off-BS lease commitments, 2.7x net leverage, $45&ndash;50bn financing plan) and CoreWeave/neoclouds sit outside it &mdash; meaning the true industry number is higher still. NSR&rsquo;s industry-wide 2027 DC capex build ($${(XPU.totalDc_bn[2]/1000).toFixed(2)}tn) remains the widest perimeter in this dashboard (Supply-Chain tab), and ORCL stays on the financing scoreboard from the NSR/JPM sources.</p>
-    <div class="note"><span class="src">[MS 12-Jul (coverage); NSR 12-Jun Exh.3; JPM]</span></div>
+    <h3>Outside the MS five <span class="chip neutral" style="margin-left:6px">Now measured</span></h3>
+    <div class="q">Oracle, CoreWeave, Nebius and IREN are absent from the MS coverage &mdash; but Evercore ISI now sizes them</div>
+    <table>
+      <tr><th style="text-align:left">Company</th><th>2025</th><th>2026E</th><th>2027E</th><th style="text-align:left">Why it matters</th></tr>
+      ${['ORCL','CRWV','NBIS','IREN'].map(c=>{const o=ISI.cos[c];
+        return `<tr><td class="co">${o.name}</td><td>${o.capex_bn[ii(2025)].toFixed(1)}</td><td>${o.capex_bn[ii(2026)].toFixed(1)}</td><td><b>${o.capex_bn[ii(2027)].toFixed(1)}</b></td><td style="text-align:left">+${o.growthPct[2]}% in &rsquo;26E</td></tr>`;}).join('')}
+      <tr><td class="co">Four combined</td><td>${['ORCL','CRWV','NBIS','IREN'].reduce((a,c)=>a+ISI.cos[c].capex_bn[ii(2025)],0).toFixed(1)}</td><td>${['ORCL','CRWV','NBIS','IREN'].reduce((a,c)=>a+ISI.cos[c].capex_bn[ii(2026)],0).toFixed(1)}</td><td><b>${['ORCL','CRWV','NBIS','IREN'].reduce((a,c)=>a+ISI.cos[c].capex_bn[ii(2027)],0).toFixed(1)}</b></td><td style="text-align:left">A fifth of the whole ISI ten in &rsquo;27E &mdash; invisible in the MS five</td></tr>
+    </table>
+    <p style="color:var(--ink2);font-size:13px;margin-top:8px">Oracle alone carries $261bn of off-balance-sheet lease commitments at 2.7x net leverage and guides FY27 net cash capex to ~$70bn with $20&ndash;25bn of prepayment timing on top. ISI also notes its own model &ldquo;does not include the long tail of private neoclouds&rdquo; &mdash; so even the ten-company number understates the industry. NSR&rsquo;s industry-wide 2027 DC build ($${(XPU.totalDc_bn[2]/1000).toFixed(2)}tn, 12-Jun vintage) remains the widest perimeter here.</p>
+    <div class="note"><span class="src">[${ISI.src}; NSR 12-Jun Exh.3; JPM]</span></div>
   </div>
 </div>`;
 
-/* ===== TAB 5: SUPPLY-CHAIN EVIDENCE (SUPPORTING) ===== */
-T(5).innerHTML = `
-<h2>Supply-Chain Evidence (Supporting)</h2><div class="pagq">The bottom-up evidence that called the capitulation &mdash; vendor order books, shipments and physical gates. It anticipated the MS raise; it now reads as the check on whether $1.4tn can physically ship, and as the supplier playbook.</div>
+mkChart('roicChart',{type:'bar',data:{labels:ROIC.paths.map(p=>p[0]),datasets:[
+  {label:'Revenue / GW ($bn)',data:ROIC.paths.map(p=>p[1]),backgroundColor:'#3987e5cc',borderRadius:2,yAxisID:'y'},
+  {label:'NOPAT / GW ($bn)',data:ROIC.paths.map(p=>p[3]),backgroundColor:'#199e70e6',borderRadius:2,yAxisID:'y'},
+  {type:'line',label:'ROIC (%)',data:ROIC.paths.map(p=>p[4]),borderColor:'#fab219',backgroundColor:'#fab219',borderWidth:2.5,pointRadius:5,yAxisID:'y2'}]},
+  options:{maintainAspectRatio:false, plugins:{
+  thresh:{lines:[{v:ROIC.perGw.allIn_bn,t:'$'+ROIC.perGw.allIn_bn+'bn invested per GW',c:'#d03b3b'}]},
+  tooltip:{callbacks:{label:ctx=>ctx.dataset.type==='line'?` ROIC: ~${ctx.parsed.y}%`:` ${ctx.dataset.label}: $${ctx.parsed.y}bn`}}},
+  scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn per GW'}},
+          y2:{position:'right', grid:{display:false}, suggestedMax:60, ticks:{callback:v=>v+'%'}}}}});
+
+/* ===== TAB 7: SUPPLY-CHAIN EVIDENCE (SUPPORTING) ===== */
+T(7).innerHTML = `
+<h2>Supply-Chain Evidence (Supporting)</h2><div class="pagq">The bottom-up evidence that called the capitulation &mdash; vendor order books, shipments and physical gates. It anticipated both the MS raise and the consensus move; it now reads as the check on whether $${(AGGR.nsrJul.capex_bn[ai(2027)]/1000).toFixed(2)}tn a year can physically ship, and as the supplier playbook.</div>
+<div class="banner" style="border-left-color:var(--warn)"><b>⚠ Vintage note.</b> No semiconductor vendor reported inside the 2Q26 batch &mdash; the cards below are ${RSRCH.readThroughsAsOf}. Their value is evidentiary rather than current: this is the supply-chain data that <i>predicted</i> the capex raises which have now landed. The exception is TSMC, which reported and raised: its FY26 capex guide went ${TSMC.capexGuide.old} &rarr; <b>${TSMC.capexGuide.now}</b> and its revenue guide from &ldquo;${TSMC.revenueGuide.old}&rdquo; to &ldquo;${TSMC.revenueGuide.now}&rdquo;. Next refresh: the NVDA and AVGO prints.</div>
 <div class="card">
   <h3>The stack, mapped to the buildout</h3>
   <table>
@@ -572,7 +867,7 @@ T(5).innerHTML = `
   <div class="card">
     <h3>2027 total DC capex bridge ($bn, industry-wide)</h3><div class="q">The widest perimeter: hyperscalers + neoclouds + labs + enterprise</div>
     <div class="chartbox"><canvas id="bridge27"></canvas></div>
-    <div class="note"><b>Perimeter warning:</b> industry-wide DC capex, NOT the big-4/5-co numbers. XPU $${XPU.totalXpu_bn[2]}bn + other AI $${XPU.otherAi_bn[2]}bn + non-AI $${XPU.nonAi_bn[2]}bn = $${XPU.totalDc_bn[2].toLocaleString()}bn, +${XPU.nsrVsConsensusPct}% above the $${XPU.consensus2027Dc_bn.toLocaleString()}bn consensus. With ORCL and the neoclouds outside the MS five, this is the number the $1.4tn sits inside. <span class="src">[NSR 12-Jun Exh.3]</span></div>
+    <div class="note"><b>Perimeter warning:</b> industry-wide DC capex, NOT the big-4/5-co numbers. XPU $${XPU.totalXpu_bn[2]}bn + other AI $${XPU.otherAi_bn[2]}bn + non-AI $${XPU.nonAi_bn[2]}bn = $${XPU.totalDc_bn[2].toLocaleString()}bn, +${XPU.nsrVsConsensusPct}% above the $${XPU.consensus2027Dc_bn.toLocaleString()}bn consensus. This is the perimeter the hyperscaler aggregate sits inside: NSR&rsquo;s $${AGGR.nsrJul.capex_bn[ai(2027)].toLocaleString()}bn covers hyperscalers only, and Evercore ISI&rsquo;s $${ISI.coreTotal_bn[ii(2027)].toFixed(0)}bn covers ten named companies &mdash; both below this industry-wide figure, which also carries the labs, enterprise and the long tail of private neoclouds. <span class="src">[NSR 12-Jun Exh.3]</span></div>
   </div>
   <div class="card">
     <h3>AI vs non-AI DC capex ($bn, top-4)</h3><div class="q">The entire cycle is AI &mdash; non-AI is flat ~$100bn</div>
@@ -585,19 +880,18 @@ T(5).innerHTML = `
     <div class="note">${RSRCH.accelUnits.src}. UBS bottom-up (ex-China) corroborates direction: 9MM (2025) &rarr; 26MM (2027E) &rarr; 40MM (2030E).</div>
   </div>
   <div class="card">
-    <h3>The evidence table &mdash; booked, guided, contracted</h3><div class="q">Visibility, not hope &mdash; and now, not contrarian</div>
+    <h3>The evidence table &mdash; booked, guided, contracted</h3><div class="q">Visibility, not hope. Drawn from the vendor cards below so it cannot drift out of sync with them.</div>
     <table>
-      <tr><th style="text-align:left">Vendor signal</th><th style="text-align:left">Reading</th></tr>
-      <tr><td class="co">Nvidia order book</td><td style="text-align:left">&gt;$1tn in hand; &ldquo;constrained by supply and DC readiness, not demand&rdquo;; supply metric $145bn +24% QoQ</td></tr>
-      <tr><td class="co">Broadcom commitments</td><td style="text-align:left">$54bn &rarr; $128bn in one quarter ($55bn FY27 + $73bn FY28); 20GW OpenAI+Anthropic thru 2028</td></tr>
-      <tr><td class="co">AMD MI450</td><td style="text-align:left">2H26 ramp on track; multi-GW deals; DC GPU &gt;2x to $35bn in 2027</td></tr>
-      <tr><td class="co">TSMC</td><td style="text-align:left">Leading edge committed into 2027; XPU revenues +76% in 2027E, still +19% in 2029E</td></tr>
-      <tr><td class="co">HBM / DRAM</td><td style="text-align:left">Vendors sold out; HBM4E ~90% price premium becomes the majority of HBM by 2H27 &mdash; the inflation MS just marked into Exh.10 (memory &rarr;~25% of Vera Rubin rack cost)</td></tr>
+      <tr><th style="text-align:left">Vendor signal</th><th style="text-align:left">Reading</th><th style="text-align:left">Vintage</th></tr>
+      ${RSRCH.readThroughs.filter(rt=>['Nvidia','Broadcom','AMD','TSMC','Samsung / SK hynix / Micron'].includes(rt.t)).map(rt=>{
+        const key=rt.nums[Math.min(2,rt.nums.length-1)];
+        return `<tr><td class="co">${rt.t}</td><td style="text-align:left"><b>${rt.nums[0][0]}:</b> ${rt.nums[0][1]} &middot; <b>${key[0]}:</b> ${key[1]}</td><td style="text-align:left;color:var(--muted)">${rt.src}</td></tr>`;}).join('')}
+      <tr><td class="co">TSMC <span class="chip good">post-2Q26</span></td><td style="text-align:left"><b>Capex guide:</b> ${TSMC.capexGuide.old} &rarr; ${TSMC.capexGuide.now} for ${TSMC.capexGuide.fy} &middot; <b>HPC revenue:</b> $${TSMC.hpc_bn[0].toFixed(0)}bn (FY25A) &rarr; $${TSMC.hpc_bn[2].toFixed(0)}bn (FY27E), ${TSMC.hpcShareFy26Pct}% of FY26E revenue</td><td style="text-align:left;color:var(--muted)">${TSMC.src}</td></tr>
     </table>
-    <div class="note"><span class="src">[NSR 21-May/4-Jun/6-May-26; UBS 21-May/3-Jun/11-Jun/24-Jun-26; MS 12-Jul Exh.10]</span></div>
+    <div class="note">TSMC is the only one of these that has reported since the 2Q26 hyperscaler prints &mdash; and it raised. Committed money against booked wafers is the hardest physical corroboration of the capex numbers available. <span class="src">[NSR 21-May/4-Jun/6-May-26; UBS 21-May/3-Jun/11-Jun/24-Jun-26; ${TSMC.src}]</span></div>
   </div>
   <div class="card">
-    <h3>Physical gates &mdash; can $1.4tn actually ship?</h3><div class="q">The constraints that cap upside (and confirm demand)</div>
+    <h3>Physical gates &mdash; can $${(AGGR.nsrJul.capex_bn[ai(2027)]/1000).toFixed(2)}tn a year actually ship?</h3><div class="q">The constraints that cap upside (and confirm demand). ⚠ These readings are ${RSRCH.readThroughsAsOf} &mdash; no vendor refreshed them this cycle.</div>
     <div class="grid kpis">
       <div class="tile"><div class="lab">Grid interconnect</div><div class="val">&le;7 yrs</div><div class="cx">vs 2&ndash;3-yr DC planning cycle</div><span class="chip critical">Binding</span></div>
       <div class="tile"><div class="lab">Gas turbines</div><div class="val">~5 yrs</div><div class="cx">utility-scale leads; relief ~2029</div><span class="chip critical">Binding</span></div>
@@ -609,9 +903,17 @@ T(5).innerHTML = `
     <div class="note">MS&rsquo;s own timeline stretch (ground-to-open &le;3 years) is these gates showing up in a sell-side model. They cap how fast GW converts to revenue &mdash; they don&rsquo;t refute the demand. <span class="src">[JPM; NSR Bibles; UBS; MS 12-Jul]</span></div>
   </div>
   <div class="card" style="grid-column:1/-1">
-    <h3>TSMC XPU revenues &mdash; the durability exhibit ($bn)</h3><div class="q">NSR Exhibit 4: growth continues unabated beyond 2027 &mdash; the case that 2028&rsquo;s +${MS.total5GrowthPct[3]}% is a floor, not a ceiling</div>
+    <h3>TSMC &mdash; the durability exhibit, and the one vendor that reported ($bn)</h3><div class="q">Left: XPU revenues (NSR Exh.4, 12-Jun vintage). Right: the 29-Jul model update &mdash; TSMC&rsquo;s own capex and HPC revenue, raised on the same 2Q26 cycle.</div>
     <div class="chartbox"><canvas id="tsmcXpu"></canvas></div>
-    <div class="note">Wafer bookings are the longest-visibility signal in the stack: +${RSRCH.tsmcXpu.growthPct[3]}% (2027E) is already committed capacity, and +${RSRCH.tsmcXpu.growthPct[4]}%/+${RSRCH.tsmcXpu.growthPct[5]}% (2028&ndash;29E) says this is a cycle with a tail, not a spike. <span class="src">[TSMC; NSR 12-Jun Exh.4]</span></div>
+    <table style="margin-top:10px">
+      <tr><th>$bn</th>${TSMC.years.map(y=>`<th>${y}</th>`).join('')}<th style="text-align:left">Guide change (29-Jul)</th></tr>
+      <tr><td class="co">TSMC capex</td>${TSMC.capex_bn.map(v=>`<td>${v.toFixed(1)}</td>`).join('')}<td style="text-align:left"><b>${TSMC.capexGuide.old} &rarr; ${TSMC.capexGuide.now}</b> for ${TSMC.capexGuide.fy}</td></tr>
+      <tr><td>&nbsp;&nbsp;capex intensity</td>${TSMC.capexIntensityPct.map(v=>`<td>${v}%</td>`).join('')}<td style="text-align:left">&mdash;</td></tr>
+      <tr><td class="co">HPC revenue</td>${TSMC.hpc_bn.map(v=>`<td>${v.toFixed(0)}</td>`).join('')}<td style="text-align:left">${TSMC.hpcShareFy26Pct}% of FY26E revenue</td></tr>
+      <tr><td>&nbsp;&nbsp;y/y</td>${TSMC.hpcGrowthPct.map(v=>`<td>+${v}%</td>`).join('')}<td style="text-align:left">Revenue guide &ldquo;${TSMC.revenueGuide.old}&rdquo; &rarr; &ldquo;${TSMC.revenueGuide.now}&rdquo;</td></tr>
+    </table>
+    <div class="note">Wafer bookings are the longest-visibility signal in the stack: XPU revenue +${RSRCH.tsmcXpu.growthPct[3]}% (2027E) is already committed capacity, and +${RSRCH.tsmcXpu.growthPct[4]}%/+${RSRCH.tsmcXpu.growthPct[5]}% (2028&ndash;29E) says this is a cycle with a tail, not a spike. The 29-Jul update reinforces it from the other side: <b>TSMC raised its own capex guide by roughly $6&ndash;8bn and its revenue guide by ten points</b> after seeing the same quarter the hyperscalers reported. ${TSMC.rating}. <span class="src">[NSR 12-Jun Exh.4; ${TSMC.src}]</span></div>
+    <div class="note" style="margin-top:6px">⚠ ${TSMC.caveat}</div>
   </div>
   ${RSRCH.readThroughs.map(rt=>`
   <div class="card">
@@ -656,8 +958,8 @@ mkChart('tsmcXpu',{type:'bar',data:{labels:RSRCH.tsmcXpu.years,datasets:[
   tooltip:{callbacks:{label:ctx=>ctx.dataset.type==='line'?` growth: +${ctx.parsed.y}%`:` revenue: $${ctx.parsed.y}bn`}}},
   scales:{x:xNoGrid, y:{...yGrid, title:{display:true,text:'$bn'}}, y2:{position:'right', grid:{display:false}, ticks:{callback:v=>'+'+v+'%'}}}}});
 
-/* ===== TAB 6: FUNDING & FCF TROUGH ===== */
-T(6).innerHTML = `
+/* ===== TAB 8: FUNDING & FCF TROUGH ===== */
+T(8).innerHTML = `
 <h2>Funding &amp; the FCF Trough</h2><div class="pagq">Negative FCF is no longer a contrarian model &mdash; it is in the MS decks, with the debt to match. The trough is now a published forecast; the question is how it gets funded and when it turns.</div>
 <div class="grid cards2">
   <div class="card" style="grid-column:1/-1">
@@ -686,17 +988,17 @@ T(6).innerHTML = `
   <div class="card">
     <h3>Capex / operating cash flow (FactSet)</h3><div class="q">&ge;0.80x = external funding becomes structural; &ge;1.0x = cash deficit</div>
     <div class="chartbox"><canvas id="c10"></canvas></div>
-    <div class="note">Big-4 crosses 0.80x in 2026E (0.94x) on the <i>stale</i> FactSet base &mdash; on the MS capex path the ratio pushes through 1.0x in 2027 (top-4 capex $${MS4[mi(2027)].toLocaleString()}bn vs consensus OCF ~$${VA.ocf_bn[iv(2027)]}bn), which is exactly what the negative FCF forecasts say.</div>
+    <div class="note">The stale FactSet base shows big-4 crossing 0.80x in 2026E. <b>The live aggregate has already gone through the 1.0x cash-deficit line:</b> ${AGGR.years.slice(1).map(y=>`${y}E ${capOcf(AGGR.consJul,y).toFixed(2)}x`).join(' · ')} on 30-Jul consensus, and ${AGGR.years.slice(1).map(y=>capOcf(AGGR.nsrJul,y).toFixed(2)+'x').join(' / ')} on NSR. Capex now exceeds every dollar of operating cash flow the group generates &mdash; which is exactly what the negative FCF forecasts say. <span class="src">[${AGGR.src}]</span></div>
   </div>
   <div class="card">
     <h3>D&amp;A / revenue &mdash; the committed wave (FactSet)</h3><div class="q">2025&ndash;26 capex depreciates through 2027&ndash;29 regardless of what happens next</div>
     <div class="chartbox"><canvas id="c8"></canvas></div>
-    <div class="note">Big-4 aggregate 8.2% (FY25) &rarr; ~13% (FY28E) on stale numbers &mdash; MS&rsquo;s bigger capex makes the wave bigger: GOOGL depreciation +${TPU.depreciation_bn.cagrPct}% CAGR to $${TPU.depreciation_bn.y28}bn, META EPS cut &minus;3%/&minus;7% by D&amp;A alone. Watch depreciation-life changes (G3).</div>
+    <div class="note">The stale FactSet base understates it badly. On the post-2Q26 models depreciation compounds ${Object.keys(ACC.daRamp.cos).filter(c=>c!=='MSFT').map(c=>`${c} +${ACC.daRamp.cos[c].cagrPct}%`).join(' · ')} a year to &rsquo;28, reaching $${ACC.daRamp.cos.GOOGL.da_bn[3].toFixed(0)}bn at GOOGL and $${ACC.daRamp.cos.META.da_bn[3].toFixed(0)}bn at META. G3 has now fired &mdash; but as a life <i>extension</i> at MSFT, not the shortening the bear case watches for. Full detail on <a href="#tab5" onclick="activate(5)">Accounting &amp; Depreciation</a>.</div>
   </div>
   <div class="card">
     <h3>EBIT margin &mdash; can income absorb the wave? (FactSet)</h3><div class="q">Margins holding while D&amp;A surges = the recovery case; compression = the trough-deepens case</div>
     <div class="chartbox"><canvas id="c9"></canvas></div>
-    <div class="note">MSFT stable ~46.6%; GOOGL expanding to ~35% (MS: Cloud EBIT alone $${TPU.cloud28_bn.ebit}bn by &rsquo;28); META compresses 41% &rarr; 36% 2026E; AMZN grinding higher.</div>
+    <div class="note">The live test is NSR&rsquo;s replatforming gap &mdash; revenue growth minus <i>cash</i> cost growth, which is the room available to absorb depreciation. 2026E: ${REPLCOS.map(c=>{const r=REPL.cos[c].rows; const g=r[0][5]-r[3][5]; return `${c} ${g>0?'+':'−'}${Math.abs(g)}pts`;}).join(' · ')}. Three of four have room; META does not. <a href="#tab5" onclick="activate(5)">Accounting &amp; Depreciation</a> has the quarterly detail.</div>
   </div>
   <div class="card">
     <h3>FCF margin (FactSet) &mdash; the V-shape that is now obsolete</h3><div class="q">The stale consensus recovery &mdash; kept as the foil</div>
@@ -706,7 +1008,7 @@ T(6).innerHTML = `
   <div class="card">
     <h3>Capex intensity (capex / revenue, FactSet)</h3><div class="q">Reference band: 15&ndash;35% = build-out; &gt;35% = peak intensity</div>
     <div class="chartbox"><canvas id="c3"></canvas></div>
-    <div class="note">2026E: META 52% &middot; MSFT 46% &middot; GOOGL 38% &middot; AMZN 24% &middot; big-4 36% (vs 17% in 2024). On MS numbers, GOOGL &rsquo;27 intensity is ~54% ($${MS.cos.GOOGL[mi(2027)]}bn on ~$650bn revenue) &mdash; TSMC-class intensity at 10x TSMC&rsquo;s scale.</div>
+    <div class="note">The aggregate is now the striking number: capex reaches <b>${AGGR.consJul.capexPctRev[ai(2027)]}% of revenue in &rsquo;27E on consensus</b> and ${AGGR.nsrJul.capexPctRev[ai(2027)]}%/${AGGR.nsrJul.capexPctRev[ai(2028)]}% on NSR &mdash; from ${AGGR.consJul.capexPctRev[ai(2025)]}% in 2025. For reference TSMC, the most capital-intensive company in semiconductors, runs ${TSMC.capexIntensityPct[1]}% (${TSMC.years[1]}). The hyperscalers are heading to roughly double foundry-class intensity at many times the scale. <span class="src">[${AGGR.src}; ${TSMC.src}]</span></div>
   </div>
   <div class="card">
     <h3>JPM $${RSRCH.jpmStack.total_tn}tn funding stack, 2026&ndash;2030</h3><div class="q">How the buildout gets paid for</div>
@@ -762,10 +1064,10 @@ mkChart('c3',{type:'line',data:{labels:YRS,datasets:[...COS.map(c=>lineDS(c,YRS.
     <table style="margin-top:10px">${parts.map((p,i)=>`<tr><td style="text-align:left"><span class="swatch" style="background:${cols[i]}"></span>${p[0]}</td><td>$${p[1].toFixed(1)}tn</td><td>${(p[1]/tot*100).toFixed(0)}%</td></tr>`).join('')}</table>`;
 })();
 
-/* ===== TAB 7: SIGNALS & SCENARIOS ===== */
+/* ===== TAB 9: SIGNALS & SCENARIOS ===== */
 const sigRows=(rows)=>rows.map(r=>`<tr><td style="text-align:left" class="co">${r[0]}</td><td style="text-align:left">${r[1]}</td><td style="text-align:left;color:var(--muted)">${r[2]}</td><td style="text-align:left">${r[3]}</td><td><span class="chip ${r[4]}">${{good:'OK',warn:'Watch',serious:'Stress',critical:'Alert'}[r[4]]}</span></td></tr>`).join('');
-T(7).innerHTML = `
-<h2>Signals, Thresholds &amp; Scenarios</h2><div class="pagq">With the capex question answered, the watch list shifts: revenue delivery per watt, debt absorption, and the first sign anyone blinks. Watch the supply chain and credit markets, not hyperscaler P&amp;Ls.</div>
+T(9).innerHTML = `
+<h2>Signals, Thresholds &amp; Scenarios</h2><div class="pagq">With the capex question settled &mdash; consensus moved +${consMovePct27.toFixed(0)}% on &rsquo;27 in six weeks &mdash; the watch list shifts to the cash side: whether OCF follows capex up, whether the modelled debt keeps clearing, and whether the quality of each raise holds. Readings re-cut ${RSRCH.scenariosAsOf}. Watch the supply chain and credit markets, not hyperscaler P&amp;Ls.</div>
 <div class="card"><h3>Leading signals (turn the view early)</h3>
 <table><tr><th>#</th><th style="text-align:left">Signal</th><th style="text-align:left">Bearish trigger</th><th style="text-align:left">Current reading</th><th>Status</th></tr>${sigRows(RSRCH.signalsL)}</table></div>
 <div class="card" style="margin-top:14px"><h3>Coincident signals (confirm the state)</h3>
@@ -780,9 +1082,10 @@ T(7).innerHTML = `
     <tr><td class="co">GOOGL 1P TPU sales</td><td style="text-align:left">$${TPU.tpuRev_bn.y27}bn (&rsquo;27) / $${TPU.tpuRev_bn.y28}bn (&rsquo;28) at ~$${TPU.revPerGw_bn}bn/GW</td><td style="text-align:left">First disclosed merchant TPU deals confirm; slippage into &rsquo;28 pressures the $${MS.cos.GOOGL[mi(2027)]}bn capex case</td></tr>
     <tr><td class="co">META API adoption</td><td style="text-align:left">$${AIREV.META.per100MW.rev_bn}bn / +$${AIREV.META.per100MW.eps} EPS per 100MW; pricing 30&ndash;85% below peers</td><td style="text-align:left">Token-volume disclosures confirm; price cuts without volume = commoditization, not share gain</td></tr>
     <tr><td class="co">Google Cloud trajectory</td><td style="text-align:left">${AIREV.GOOGL.cloudGrowth}</td><td style="text-align:left">Backlog conversion while compute-constrained confirms; deceleration with capacity landing breaks it</td></tr>
-    <tr><td class="co">Revenue per incremental watt</td><td style="text-align:left">${AIREV.exh9}</td><td style="text-align:left">The single ratio that decides whether $1.4tn was a bargain or a bubble</td></tr>
+    <tr><td class="co">Revenue per incremental watt</td><td style="text-align:left">${AIREV.exh9}</td><td style="text-align:left">The single ratio that decides whether $${(AGGR.nsrJul.capex_bn[ai(2027)]/1000).toFixed(2)}tn a year was a bargain or a bubble</td></tr>
+    <tr><td class="co">Broker OCF revisions <span class="chip critical">the decider</span></td><td style="text-align:left">Consensus lifted &rsquo;27 capex $${consMove27.toFixed(0)}bn and OCF only $${(AGGR.consJul.ocf_bn[ai(2027)]-AGGR.consJun.ocf_bn[ai(2027)]).toFixed(0)}bn; NSR left OCF entirely unchanged while raising capex $${nsrMove27}bn</td><td style="text-align:left">If OCF starts following capex up at 3Q26, the burn was a modelling artefact and the bull case wins. If it does not, the deficit is real</td></tr>
   </table>
-  <div class="note"><span class="src">[MS 12-Jul Exh.5&ndash;9; MS 29-Jun]</span></div>
+  <div class="note">The first five rows are the June-vintage MS revenue markers, retained because they are what the capex was underwritten against. The sixth is the live question. <span class="src">[MS 12-Jul Exh.5&ndash;9; MS 29-Jun; ${AGGR.src}]</span></div>
 </div>
 <div class="grid cards2" style="margin-top:14px">
   ${RSRCH.scenarios.map((s,i)=>`
@@ -792,7 +1095,7 @@ T(7).innerHTML = `
 </div>`;
 
 /* hash deep-link on load */
-const m0 = location.hash.match(/^#tab(\d)$/);
+const m0 = location.hash.match(/^#tab(\d+)$/);
 if(m0){ const i=+m0[1]; if(i>=0 && i<TABS.length) activate(i); }
 </script>
 </body>
